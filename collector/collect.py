@@ -101,6 +101,8 @@ def call_model(provider, model_id, system_prompt, user_prompt, temperature, max_
                [{"role": "user", "content": user_prompt}]
     payload = {"model": model_id, "messages": messages,
                "temperature": temperature, "max_tokens": max_tokens}
+    if provider == "openai":   # newer OpenAI models want max_completion_tokens
+        payload["max_completion_tokens"] = payload.pop("max_tokens")
     if seed is not None and provider == "ollama":   # only sent to local Ollama
         payload["seed"] = seed
     body = json.dumps(payload).encode()
