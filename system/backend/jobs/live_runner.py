@@ -18,12 +18,13 @@ from .live_store import SqliteLiveJobStore
 class LiveJobWorker:
     def __init__(self, store: SqliteLiveJobStore, vault: FileSecretVault,
                  gateway: LiveOpenAIAnalysisGateway, *, worker_id: str | None=None,
-                 mode: str = "live_target_mock_judge", live_judge_gateway=None):
+                 mode: str = "live_target_mock_judge", live_judge_gateway=None, profile_factory=None):
         self.store=store
         self.vault=vault
         self.gateway=gateway
         self.mode=mode
         self.live_judge_gateway=live_judge_gateway
+        self.profile_factory=profile_factory
         if mode not in ("live_target_mock_judge", "live_stage2_review"):
             raise ValueError("Invalid worker mode")
         self.worker_id=worker_id or f'live-worker-{uuid4()}'
@@ -37,7 +38,35 @@ class LiveJobWorker:
         job_id,owner_id,request=claimed
         try:
             gateway=self.gateway
-            if request.get('allow_live_judge') is True:
+            selection = request.get('fingerprint_selection')
+            if selection is not None:
+                # Explicit selection must never silently fall back to the worker default.
+                from ..services.profiles import profile_snapshot, validate_consent, ProfileJudgeUnavailable
+                error_code = None
+                try:
+                    judge_requested = request.get('allow_live_judge') is True
+                    validate_consent(selection['id'], judge_requested)
+                    if self.mode != 'live_stage2_review' or self.profile_factory is None:
+                        error_code = 'PROFILE_WORKER_UNSUPPORTED'
+                    elif profile_snapshot(selection['id']) != selection:
+                        error_code = 'PROFILE_CHANGED'
+                    else:
+                        gateway = self.profile_factory(selection['id'], judge_requested)
+                        # Pin the actual constructed pipeline as well as the earlier metadata snapshot.
+                        pipeline = gateway.workflow.pipeline
+                        if (pipeline.config_sha256 != selection['config_sha256'] or
+                            {aid: pipeline.manifest_sha256.get(aid) for aid in selection['manifests']} != selection['manifests']):
+                            error_code = 'PROFILE_CHANGED'
+                except ProfileJudgeUnavailable as exc:
+                    error_code = exc.code
+                except Exception:
+                    # Never print arbitrary exception messages, keys, prompts or paths.
+                    error_code = 'PROFILE_UNAVAILABLE'
+                if error_code is not None:
+                    print(f'Job {job_id}: profile setup category={error_code}', flush=True)
+                    self.store.finish(job_id,self.worker_id,error_code=error_code)
+                    return job_id
+            elif request.get('allow_live_judge') is True:
                 if self.mode != 'live_stage2_review' or self.live_judge_gateway is None:
                     self.store.finish(job_id,self.worker_id,error_code='JUDGE_NOT_CONFIGURED')
                     return job_id
@@ -63,6 +92,7 @@ class LiveJobWorker:
             if self.mode == 'live_stage2_review':
                 view=summarize_stage2_result(report,request.get('baseline'),gateway.workflow.catalog,gateway.judge)
                 view['evidence']['target_provider'] = provider
+                if selection is not None: view['evidence']['fingerprint_profile'] = selection['id']
                 if request.get('chat_context') is not None:
                     from ..chat_results import build_chat_turn
                     from ..cards_repository import RepositoryCards

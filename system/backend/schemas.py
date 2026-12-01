@@ -111,6 +111,7 @@ class ModelCardView(BaseModel):
 class ResultEvidenceView(BaseModel):
     target_provider: Literal['openai', 'anthropic', 'google', 'ollama']
     judge: Literal['mock', 'google', 'openai', 'not_configured']
+    fingerprint_profile: str | None = None
     identity_confirmed: Literal[False]
     baseline_auto_updated: Literal[False]
 
@@ -254,6 +255,7 @@ class CreateLiveJobRequest(LiveOpenAIAnalyzeRequest):
     """
     mode: Literal["live_target_mock_judge", "live_stage2_review"] = "live_target_mock_judge"
     allow_live_judge: bool = False
+    fingerprint_profile: Literal["combined_v2", "rf_v2", "harness_v2", "combined_v3", "rf_v3", "harness_v3"] | None = None
     include_chat_turn: bool = False
     conversation_history: list[ConversationPair] = Field(default_factory=list, max_length=4)
     expected_model_id: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
@@ -277,6 +279,11 @@ class CreateLiveJobRequest(LiveOpenAIAnalyzeRequest):
             raise ValueError("Google routing ID must be a bare model name")
         if self.provider != "openai" and self.mode != "live_stage2_review":
             raise ValueError("Additional target providers require Stage 2 review mode")
+        if self.fingerprint_profile is not None:
+            from .services.profiles import validate_consent
+            if self.mode != "live_stage2_review":
+                raise ValueError("Profile selection requires Stage 2 review mode")
+            validate_consent(self.fingerprint_profile, self.allow_live_judge)
         if self.allow_live_judge and self.mode != "live_stage2_review":
             raise ValueError("External judge consent requires Stage 2 review mode")
         if self.conversation_history and (not self.include_chat_turn or sum(len(t.prompt)+len(t.reply) for t in self.conversation_history)>24000):

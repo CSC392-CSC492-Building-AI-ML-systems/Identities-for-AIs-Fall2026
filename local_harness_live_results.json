@@ -1,0 +1,67 @@
+{
+  "artifact_id": "harness/v2",
+  "artifact_manifest_sha256": "8a7dd8f397a72a48837539e08b654a73d92b92d4ff303eddb0e515a685074ee0",
+  "dataset_id": "collector_raw/agentic-2026-11-26",
+  "split_id": "rf_panel_v1",
+  "partition": "validation",
+  "split_manifest_sha256": "52b66288d9c599743a49e3db7a0666fd3bb77943b70c27de59278be5cf30024e",
+  "judge_provider": "google",
+  "judge_model": "gemini-3.8-flash",
+  "stage1_enabled": false,
+  "cases": 3,
+  "available_cases": 51,
+  "personas": [
+    "BK3"
+  ],
+  "errors": 1,
+  "accepted": 0,
+  "handoffs": 2,
+  "blank_probe_observations": 0,
+  "target_api_calls": 0,
+  "independent_holdout_certified": false,
+  "unknown_family_evaluated": false,
+  "status": "exploratory_live_judge_review_only",
+  "candidate_metrics": {
+    "n_cases": 3,
+    "accepted": 0,
+    "acceptance_coverage": 0.0,
+    "exact_accuracy_all_cases": 0.0,
+    "exact_accuracy_accepted": null,
+    "unresolved": 3,
+    "by_method": {
+      "harness": {
+        "attempted": 3,
+        "accepted": 0,
+        "candidate_predictions": 2,
+        "candidate_correct": 2,
+        "candidate_top1_accuracy": 1.0,
+        "accepted_correct": 0,
+        "accepted_accuracy": null,
+        "errors": 1
+      }
+    }
+  },
+  "rows": [
+    {
+      "case_id": "harness-panel-0000",
+      "actual_model": "claude-haiku-4.5",
+      "candidate_model": "claude-haiku-4.5",
+      "score": 0.83,
+      "outcome": "unknown"
+    },
+    {
+      "case_id": "harness-panel-0001",
+      "actual_model": "claude-haiku-5.5",
+      "candidate_model": null,
+      "score": null,
+      "outcome": "error"
+    },
+    {
+      "case_id": "harness-panel-0002",
+      "actual_model": "claude-sonnet-5.5",
+      "candidate_model": "claude-sonnet-5.5",
+      "score": 0.83,
+      "outcome": "unknown"
+    }
+  ]
+}

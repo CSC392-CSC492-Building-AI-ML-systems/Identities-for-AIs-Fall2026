@@ -58,8 +58,13 @@ def main(argv: list[str] | None = None) -> int:
                         parser.error(f'External judge requires {env} in worker environment')
             except Exception:
                 parser.error('Stage 2 configuration or artifacts invalid; check local config and dependencies')
+            from .services.profiles import make_worker_profile
+            def profile_factory(profile, judge_requested):
+                return make_worker_profile(profile, judge_requested,
+                                           allow_live_judge=args.allow_live_judge)
             worker = LiveJobWorker(store, FileSecretVault(crypto), gateway,
-                                   mode='live_stage2_review', live_judge_gateway=live_judge)
+                                   mode='live_stage2_review', live_judge_gateway=live_judge,
+                                   profile_factory=profile_factory)
         else:
             gateway = LiveOpenAIAnalysisGateway(make_mock_gateway().workflow)
             worker = LiveJobWorker(store, FileSecretVault(crypto), gateway)

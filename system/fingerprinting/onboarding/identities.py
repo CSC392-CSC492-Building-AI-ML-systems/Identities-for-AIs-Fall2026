@@ -50,7 +50,10 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
 
 def spec_load(path):
-    s = read_json(path)
+    return validate_spec(read_json(path))
+
+def validate_spec(s):
+    need(isinstance(s,dict), "Submission must be a mapping")
     need(REQUIRED <= set(s) <= REQUIRED|OPTIONAL, 'Missing or unexpected submission fields')
     for k in REQUIRED | (set(s)&{'product_line'}):
         v=s[k]; need(isinstance(v,str) and v.strip()==v and bool(v) and len(v)<=512 and not any(ord(c)<32 for c in v),f'Invalid {k}')
@@ -59,7 +62,7 @@ def spec_load(path):
     need(s['provider'] in PROVIDERS, 'Provider requires an existing collector transport; add new transports separately')
     need(s['access'] in ('open','closed'), 'access must be open or closed')
     need(not s['provider_model_id'].lower().startswith('todo'), 'Supply an exact provider model ID, not TODO')
-    need(s['model_id']!='mock-model', 'Reserved mock model ID')
+    need(s['model_id'] not in ('mock-model','unseen','__no_prediction__'), 'Reserved model ID')
     u=urlparse(s['identity_source']);need(u.scheme=='https' and bool(u.hostname) and not u.username and not u.password,'Provide an HTTPS identity source (not fetched or verified by the tool)')
     if 'delay_seconds' in s: need(type(s['delay_seconds']) is int and 0<=s['delay_seconds']<=3600,'Invalid delay_seconds')
     return s

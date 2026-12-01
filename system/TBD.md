@@ -1,3 +1,25 @@
+# Active roadmap — F7 checkpoint (December 1, 2026)
+
+This summary supersedes conflicting historical priorities below; earlier entries are retained unchanged as implementation history.
+
+| Workstream | Current status / next action |
+|---|---|
+| F6–F6.3 | Conversational chatbot, probe isolation, research dashboard, profile settings, registry and custom registration implemented; graphical verification of newer releases remains open. |
+| F7 | Frontend polish and repeatable credential-free demonstration implemented. Run local browser/Windows acceptance in both themes; see `docs/PROTOTYPE_F7.md`. |
+| F8 | RF V3 and Harness V3 experimental open-set candidates available. V2 remains default; profile selection is explicit per job. Validate real Harness with matched cohort and budgeted consent; do not interpret mock outcomes as accuracy. |
+| Open-set research | Improve rejection via model-disjoint validation, collect fresh unseen test identities, compare known recognition and unseen recall. Expand query pool and evaluate greedy/random panels once coverage permits. |
+| LoRA | Validate probe-only adapter, label order and base revision before enabling. |
+| F9 | Complete reviewed custom-model collection/training/evaluation/publication workflow, version comparisons and explicit activation/rollback. No automatic paid collection or training from user conversations. |
+| Documentation | Complete missing model cards and provenance metadata; check structural validity and routing consistency. |
+| Production | Stage 1 disabled; production authentication, retention/deletion, security hardening and token-level streaming remain deferred. |
+
+F7 verification: 10 new focused tests, 115 existing regression tests, two actual RF V2 recorded replay scenarios passed; zero external requests. Browser/Windows/local provider verification pending. Historical notes below may describe earlier completed or superseded tasks.
+
+
+F7 profile troubleshooting update: explicit operator-disabled, judge-credential-missing, unsupported-worker and changed-profile failure codes; offline profile preflight including RF weight/ABI checks; constructed pipeline hash comparison. 49 focused tests passed on Linux, no external calls. Local cause of reported PROFILE_UNAVAILABLE remains to be confirmed using `docs/PROFILE_DIAGNOSTICS_F7.md`; no guard bypass or automatic retry.
+
+---
+
 # Current update — F8 RF/Harness V3 open-set candidates (2026-12-01)
 
 - [x] Register immutable known and evaluation-only unseen snapshots from updated 16-model data; exclude six designated identities from fit/query selection/calibration/references. Protect evaluation-only data in training orchestration. Train RF V3 and build Harness V3, register both, retain default V2 worker and old artifacts.
@@ -412,3 +434,8 @@ The Stage 1, Harness and RF software adapters are integrated. LoRA **weights are
 - [x] 112 focused test executions passed, including six new distinct tests. No live requests, browser run or full historical suite. Existing source-pinned release evidence may need regeneration.
 - [ ] Run local two-message UI acceptance (see docs/CHAT_CONVERSATION_F6.md), verify pending answer/card and final comparison. Validate mismatch with a deliberately different expectation, real Harness diagnostics, and deployment-linked/multiple-target behavior. Token streaming, retention/deletion policy and production auth still open.
 - [ ] After primary workflow acceptance, add read-only research visualization dashboard and registry page; prepare F7 demonstration. Stage 1, LoRA training, calibration and unknown-family recognition remain deferred.
+
+## F6.3 — settings, profile selection and model registry
+- Implemented: per-job allowlisted RF/Harness V2/V3 profiles, pinned config/manifest metadata, worker-side validation, separate Settings, native theme colors, read-only registry plus opt-in local reviewed model registration and single-model collection plan export.
+- Pending: Windows and browser verification in both themes; actual provider/real judge tests; verify registration using a genuine new model; end-to-end custom-model collection, candidate training and reviewed release. Registered models are not automatically learned. Add reviewed profiles explicitly when future classifier releases are approved; no arbitrary HTTP artifact loading.
+- Next application milestone F7: polish, end-to-end demonstration and backlog consolidation. Research: evaluate actual Harness V3 against matched cohort using `evaluate_open_set.py` with explicit consent/case budget, then compare and improve unseen rejection using model-disjoint validation; preserve fresh unseen holdout. Continue LoRA validation and expanded query selection. No automatic activation or paid background collection.

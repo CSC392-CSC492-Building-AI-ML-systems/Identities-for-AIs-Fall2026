@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 import yaml
+from system.frontend.demo_ui.style import heatmap_style
 from system.frontend.demo_ui.backend import DemoAPI, DemoAPIError
 from system.frontend.demo_ui.research_data import (
     discover_reports, obj, seq, percent, count, number, matrix_data, model_rows,
@@ -58,7 +59,7 @@ def matrix_view(m,catalog,key):
     values=df.round(1) if normalize else df
     vmax=values.max().max()
     def shade(column):
-        return [f'background-color: rgba(37, 99, 235, {0.10 + 0.45*float(v)/vmax:.3f})'
+        return [heatmap_style(float(v), float(vmax))
                 if pd.notna(v) and v > 0 and vmax > 0 else '' for v in column]
     st.dataframe(values.style.apply(shade),use_container_width=True)
     st.caption('Rows = actual labels; columns = candidate labels. Counts (or row percentages), not accepted identities. __no_prediction__ denotes missing candidates when present.')

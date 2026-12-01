@@ -245,6 +245,13 @@ def create_app(gateway: MockAnalysisGateway | None = None,
             card = previous['card_snapshot'] if baseline else safe_card(request.app.state.repository_cards, mid)
             chat_context = {'expected_model_id': mid, 'expected_card': card,
                             'expected_source': 'reviewed_baseline' if baseline else 'user_expectation'}
+        selection = None
+        if payload.fingerprint_profile is not None:
+            from .services.profiles import profile_snapshot
+            try:
+                selection = profile_snapshot(payload.fingerprint_profile)
+            except Exception:
+                raise HTTPException(status_code=409, detail='Selected fingerprinting profile unavailable') from None
         job_id = str(uuid4())
         vault = request.app.state.secret_vault
         try:
@@ -253,7 +260,8 @@ def create_app(gateway: MockAnalysisGateway | None = None,
                 user, payload.prompt_text, target_model, job_id=job_id,
                 deployment_id=deployment_id, baseline=baseline,
                 mode=payload.mode, allow_live_judge=payload.allow_live_judge, provider=payload.provider,
-                chat_context=chat_context, conversation_history=[t.model_dump() for t in payload.conversation_history])
+                chat_context=chat_context, conversation_history=[t.model_dump() for t in payload.conversation_history],
+                fingerprint_selection=selection)
         except Exception:
             vault.delete(job_id)
             raise HTTPException(status_code=500, detail='Could not create analysis job') from None

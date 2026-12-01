@@ -18,3 +18,7 @@ F5 adds provider-aware live jobs and deployment forms (OpenAI, Anthropic, Google
 Current UI: [chat-first F6](../../docs/CHAT_FIRST_F6.md) and [conversational/progressive-reply follow-up](../../docs/CHAT_CONVERSATION_F6.md). The latter supersedes the old independent-message and wait-for-analysis limitations. Restart API and worker for the additive DB migration. Browser verification remains pending.
 
 F6.2 adds the separate **Research dashboard**. Local historical reports need no backend or credentials. Optional existing-job diagnostics use an authenticated localhost read only. See [F6.2 research dashboard guide](../../docs/RESEARCH_DASHBOARD_F62.md).
+
+F6.3: use [Settings and Registry guide](../../docs/SETTINGS_REGISTRY_F63.md) for selectable per-job RF/Harness V2/V3 profiles, native theme styling and reviewed custom target onboarding. Restart all services; no manual worker profile switch is required for new chatbot jobs.
+
+F7: see [prototype polish and demonstration](../../docs/PROTOTYPE_F7.md) for visible conversation history, connection isolation, compact cards, guided errors and the credential-free `system/tools/demo_f7.py` acceptance command.

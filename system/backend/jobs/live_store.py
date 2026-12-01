@@ -58,7 +58,8 @@ class SqliteLiveJobStore(SqliteJobStore):
     def enqueue(self, owner_id: str, prompt: str, target_model: str, *, job_id: str,
                 deployment_id: str | None = None, baseline: dict[str, Any] | None = None,
                 mode: str = "live_target_mock_judge", allow_live_judge: bool = False, provider: str = "openai",
-                chat_context: dict[str, Any] | None = None, conversation_history: list | None = None) -> dict[str, Any]:
+                chat_context: dict[str, Any] | None = None, conversation_history: list | None = None,
+                fingerprint_selection: dict | None = None) -> dict[str, Any]:
         if mode not in ("live_target_mock_judge", "live_stage2_review") or (allow_live_judge and mode != "live_stage2_review"):
             raise ValueError("Invalid live job mode")
         now = utcnow()
@@ -67,7 +68,8 @@ class SqliteLiveJobStore(SqliteJobStore):
         # mutable deployment state at worker execution time.
         ciphertext = self.crypto.seal({'prompt_text': prompt, 'target_model': target_model,
                                        'deployment_id': deployment_id, 'baseline': baseline, 'allow_live_judge': allow_live_judge, 'provider': provider,
-                                       'chat_context': chat_context, 'conversation_history': conversation_history or []})
+                                       'chat_context': chat_context, 'conversation_history': conversation_history or [],
+                                       'fingerprint_selection': fingerprint_selection})
         with self._connect() as con:
             con.execute('''INSERT INTO fingerprint_live_jobs
                (job_id,owner_id,status,created_at,updated_at,expires_at,request_ciphertext,
@@ -180,7 +182,8 @@ class SqliteLiveJobStore(SqliteJobStore):
                error_code: str | None=None) -> None:
         if (result is None)==(error_code is None):
             raise ValueError('Provide result XOR error_code')
-        if error_code is not None and error_code not in {'ANALYSIS_FAILED','PROVIDER_ERROR','CREDENTIAL_UNAVAILABLE','JUDGE_NOT_CONFIGURED'}:
+        if error_code is not None and error_code not in {'ANALYSIS_FAILED','PROVIDER_ERROR','CREDENTIAL_UNAVAILABLE','JUDGE_NOT_CONFIGURED','PROFILE_UNAVAILABLE',
+                'PROFILE_WORKER_UNSUPPORTED','PROFILE_CHANGED','JUDGE_OPERATOR_DISABLED','JUDGE_CREDENTIAL_MISSING'}:
             raise ValueError('Invalid public error code')
         status='completed' if result is not None else 'failed'
         encrypted=self.crypto.seal(result) if result is not None else None

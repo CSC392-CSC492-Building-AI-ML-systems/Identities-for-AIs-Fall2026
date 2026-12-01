@@ -28,7 +28,8 @@ class DemoAPI:
             raise DemoAPIError('Local API request failed. Check the API terminal. A submitted job may still exist; do not automatically resubmit.') from None
         expected = expected if expected is not None else (202 if method == 'POST' else 200)
         if response.status_code != expected:
-            raise DemoAPIError(f'Local API returned HTTP {response.status_code}. Details omitted; check the API configuration and token.')
+            hint = {400:'Review the selected settings and request format.',401:'Check the local bearer token.',403:'Check your local access permissions.',404:'The requested resource is unavailable or not owned by this token.',409:'Refresh the current configuration before retrying.',422:'Review the request fields and settings.',503:'Check API configuration and the encryption key.'}.get(response.status_code,'Check the local API terminal.')
+            raise DemoAPIError(f'Local API returned HTTP {response.status_code}. {hint} Details omitted.')
         try:
             return response.json()
         except ValueError:
@@ -40,7 +41,7 @@ class DemoAPI:
             raise DemoAPIError('Invalid capabilities response.')
         return {k:data.get(k) is True for k in ('live_jobs_available','stage2_review_jobs_supported')}
 
-    def submit(self, *, token, api_key, prompt, routing_id=None, deployment_id=None, allow_live_judge=False, provider="openai", include_chat_turn=False, expected_model_id=None, conversation_history=None):
+    def submit(self, *, token, api_key, prompt, routing_id=None, deployment_id=None, allow_live_judge=False, provider="openai", include_chat_turn=False, expected_model_id=None, conversation_history=None, fingerprint_profile=None):
         if not all(isinstance(v,str) and v.strip() for v in (token,api_key,prompt)) or len(prompt)>8000:
             raise DemoAPIError('Provide a local token, target key and prompt (maximum 8000 characters).')
         if bool(routing_id) == bool(deployment_id):
@@ -51,6 +52,7 @@ class DemoAPI:
             raise DemoAPIError('Conversation history requires chat mode.')
         payload={'mode':MODE,'provider':provider,'prompt_text':prompt,'api_key':api_key,
                  'use_stage1':False,'allow_live_judge':allow_live_judge}
+        if fingerprint_profile is not None: payload['fingerprint_profile'] = fingerprint_profile
         payload.update({'target_model':routing_id} if routing_id else {'deployment_id':deployment_id})
         if include_chat_turn:
             payload['include_chat_turn'] = True
