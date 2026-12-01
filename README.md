@@ -20,8 +20,6 @@ When the agentic harness has a fit score below 0.7, or the version is Unknown, t
 
 **Drift detection.** A registered chatbot has a baseline of its own answers. Later checks return Verified, Drift detected or Needs review.
 
-**Stage 1** (change detection with hierarchical logistic regression) was built but is deferred. The prototype does not depend on it.
-
 ## Repository layout
 - yet to be finalized 
 ## Quick start: the demo
@@ -53,14 +51,6 @@ Add `--replay` to use collected answers instead of calling a model (free). Run `
 
 Until a model is added, it is reported with the version Unknown (and the family too if its family is not known).
 
-## Limits
-
-- Few models are profiled, so most chatbots in the wild are unseen. Close versions are hard to separate.
-- Unseen-model detection is weak for the random forest (39% in RF v3).
-- LoRA and random forest results come from small datasets, mostly closed-set. We have not tested on real deployed chatbots.
-- Results depend on a judge API with quota limits, and the combined backend uses a mock judge.
-- Model cards need a human check before anyone relies on them.
-- Probing a chatbot you do not own raises consent and terms-of-service questions. Use it on chatbots you own or have permission to test.
 
 ## References
 
