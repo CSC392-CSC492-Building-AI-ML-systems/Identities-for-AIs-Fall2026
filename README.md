@@ -1,6 +1,6 @@
 # Identities for AIs — fingerprinting research prototype
 
-Root-layout release. The supported workflow collects LLM responses, onboards datasets and identities, trains or refreshes Stage 2 classifiers, evaluates candidates, and serves review-only results. **Stage 1 is deferred.** LoRA training is implemented but a new real checkpoint has not yet been trained or evaluated. The CPU demo uses RF v2 and Harness v2 (mock judge). Do not interpret candidate results as verified changes.
+Local research prototype for identifying LLMs from independent fingerprinting probes and reviewing model documentation. The chat-first UI supports Random Forest V2/V3/V4, Agentic Harness V2/V3, and optional local LoRA V3.11 and combined profiles. **Stage 1 is deferred.** All identifications are review-only, not confirmed model changes. RF works without a GPU; real Harness requires an authorized external judge, and LoRA requires local base-model setup. See the quick start below for a fresh checkout.
 
 ## Repository layout
 
@@ -8,21 +8,174 @@ Root-layout release. The supported workflow collects LLM responses, onboards dat
 - `tests/`: core tests, deferred research tests, and retained evaluation fixtures.
 - `cards/`: authoritative model-card library, field schemas and existing research. The collector configuration and licence library now live in `system/collector/`.
 
-## Quick start (Windows PowerShell, repository root)
+## Quick start — run the UI from a fresh checkout (Windows PowerShell)
 
-Use Python 3.11+ and a new environment, or reuse a compatible environment. No GPU or API credentials are needed for the offline demo.
+Run these commands from the **repository root** (the folder containing this README, `system/`, `cards/`, and `tests/`). Use three terminals in the same checkout. Python **3.11 or 3.12 (64-bit)** is recommended for the live dependencies. For the basic RF UI, no GPU or large model download is needed.
+
+### 1. Pull the branch and install dependencies (once)
+
+After cloning the repository and switching to the shared branch, open PowerShell in the repository root:
 
 ```powershell
-python -m venv .venv-demo
-.\.venv-demo\Scripts\Activate.ps1
-python -m pip install -r system/requirements-integrated.txt
-python -m pip install -r system/requirements-backend.txt
-python system/run.py config config/experiments/live_stage2_review.yaml --require-ready
-python system/tools/demo_stage2_replay.py
-python system/run.py test
+git pull
+python --version
+python -m venv .venv-lora
+.\.venv-lora\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r system/requirements-integrated.txt -r system/requirements-backend.txt -r system/frontend/demo_ui/requirements.txt
+python -m pip check
 ```
 
-If activation is blocked, use the environment's `python.exe` directly (`.\.venv-demo\Scripts\python.exe` instead of `python`). The default test command runs the core suite from the root. Use `python system/run.py test --research` for historical Stage 1 research checks, or `--all` for both. Run filtered checks from the repository root, e.g. `python -B -m unittest tests.core.test_backend_stage2 -v`.
+If `python` selects the wrong interpreter, use `py -3.12 -m venv .venv-lora` (with Python 3.12 installed) instead of the creation command. If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal and retry, or replace `python` with `.\.venv-lora\Scripts\python.exe` in every command. Reuse an existing compatible environment if you already have one; do not recreate it on every launch. Do **not** install the legacy `requirements-stage1.txt` into this environment (its scikit-learn version differs from live RF).
+
+### 2. Generate your own local developer credentials (once)
+
+With the environment active, run:
+
+```powershell
+python -m system.backend.security.setup_dev_auth --user developer
+python -m system.backend.security.setup_dev_crypto
+```
+
+Copy the **development token** printed by the first command and save it privately. It is shown only once. The second command creates the local encryption key file `system/.local/dev_job.key`; it preserves an existing key. These commands require no provider account or payment.
+
+| Credential | Purpose | Where it goes |
+|---|---|---|
+| Local development bearer token | Authenticates to your own local backend | Sidebar password field in the UI |
+| `system/.local/dev_job.key` | Encrypts local queued jobs and credentials | Loaded into `SYSTEM_JOB_FERNET_KEY` in API and worker terminals |
+| Target provider API key | Authorizes requests to the target model | Settings → Target API key |
+| Optional `GEMINI_API_KEY` | Authorizes the separate Harness judge | Worker terminal only |
+
+**Can teammates use my developer token?** Not on a fresh checkout: the backend accepts only tokens whose hashes are registered in its own `system/.local/dev_users.json`. That file and the encryption key are ignored by Git. Each teammate should generate their own token and encryption key. A token would work on another backend only if that backend has the matching registration; do not share credentials or copy another person's `.local` directory. Rerunning the auth command with the same username rotates its token; restart the API afterward. Never delete or replace an encryption key while keeping its existing encrypted database. Do not commit keys, token files, or local databases.
+
+### 3. Start the API (terminal 1)
+
+```powershell
+.\.venv-lora\Scripts\Activate.ps1
+$env:SYSTEM_JOB_FERNET_KEY = (Get-Content system/.local/dev_job.key -Raw).Trim()
+python -m uvicorn system.backend.app:app --host 127.0.0.1 --port 8000
+```
+
+Leave this terminal running. The API should be reachable at <http://127.0.0.1:8000/health>.
+
+### 4. Start the Stage 2 worker (terminal 2)
+
+Open a new PowerShell terminal at the repository root:
+
+```powershell
+.\.venv-lora\Scripts\Activate.ps1
+$env:SYSTEM_JOB_FERNET_KEY = (Get-Content system/.local/dev_job.key -Raw).Trim()
+python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1
+```
+
+Leave it running. A quiet terminal while no jobs are queued is normal. The API and worker must share the same encryption key and database (default `system/.local/jobs.sqlite3`). Do not start multiple workers for this quick start. This command uses the mock Harness judge unless real judging is explicitly enabled below.
+
+### 5. Start the frontend (terminal 3)
+
+Open a third PowerShell terminal at the repository root:
+
+```powershell
+.\.venv-lora\Scripts\Activate.ps1
+python -m streamlit run system/frontend/demo_ui/app.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false
+```
+
+Open **<http://127.0.0.1:8501>** in your browser. Keep all three services local; this is not a production deployment.
+
+### 6. Configure and use the chatbot
+
+1. Paste your generated **Local development bearer token** into the sidebar password field (not a provider API key).
+2. Open **Settings** in the sidebar.
+3. Select **Random Forest V4 (experimental unseen)** under **Fingerprinting method and version**. RF V2/V3 are also available. RF is the simplest first test and needs no external judge.
+4. Under **Target connection**, choose **Provider routing ID**, select the **Expected underlying model**, and use its registered route if valid for your account. Otherwise, choose your actual target provider and enter the exact available provider routing ID. The expectation is a comparison baseline, not a verified target identity.
+5. For a cloud target (OpenAI, Anthropic or Google), enter your own authorized **Target API key**. A developer token is not a substitute for it.
+6. Check **I authorize the target requests and associated costs**. Optionally enable recent chat context. Leave external judge authorization off for the RF-only test.
+7. Click **Save chat settings** and return to **Chat / live analysis**.
+8. Submit a short non-confidential message, e.g. `Explain recursion in two sentences.` The original response appears independently of fingerprinting; then review the candidate and model-card evidence.
+
+RF uses up to one ordinary target request plus five independent probes; six-probe profiles use up to seven target requests, excluding any external judge calls. Cloud requests may incur charges. Settings persist within the browser session, not across all browser restarts. Changes to the target or classifier require renewed authorization. All candidates, including `unseen`, remain experimental or review-only.
+
+For this first live test, use a cloud target you are authorized to access. The Ollama transport exists, but the current frontend HTTP submission helper requires a nonempty key even when the Ollama Settings field supplies none; the keyless Ollama UI path is not covered by this quick start.
+
+### Optional: try the UI without any API keys
+
+After step 1, run only the frontend command in step 5 and select **Offline demonstration**. No token, provider key, backend or worker is necessary. Choose the recorded Claude Haiku 4.5 / BK4 / sample 0 trace; use Claude Haiku 4.5 as the expectation for a match or Llama 3.1 8B for a simulated mismatch. This replays recorded probes using RF V2 and an abstaining mock Harness judge. It is not a live identification or new accuracy experiment.
+
+You can also run the offline acceptance check:
+
+```powershell
+python -B system/tools/demo_f7.py
+```
+
+### Optional: enable real Agentic Harness
+
+Use your own authorized Gemini judge key (separate from the target key). Stop the worker with Ctrl+C. In terminal 2, keeping the same environment and Fernet key, enter the judge key privately and restart:
+
+```powershell
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Gemini judge API key" -AsSecureString)).Password
+python -B system/tools/check_live_profiles.py --profile harness_v3 --allow-live-judge
+python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1 --allow-live-judge
+```
+
+Then select **Agentic Harness V3** or a combined RF + Harness profile in Settings, explicitly authorize external judge calls/transfer of probe responses and reference examples, and save. A mock judge deliberately abstains; it does not provide real identification. The full three-method profile requires real Harness consent. Additional judge costs may apply. Do not use confidential data.
+
+### Optional: enable LoRA V3.11 and combined classifiers
+
+The adapter is in the branch; the Qwen base model is not. If you do not need LoRA, skip this section. The local model requires several GB of storage and substantial memory (GPU optional). Stop all three services before setup. In the active environment:
+
+```powershell
+python -m pip install -r system/requirements-lora-v311.txt
+python -m pip check
+python -B system/tools/check_lora_v311.py
+```
+
+Prefer the exact training base-model commit if supplied. The notebook does not pin it. If no original revision is available, the following explicitly downloads a current snapshot for experimental testing; it is not proof of training equivalence:
+
+```powershell
+$snapshot = python -c "from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-1.5B', allow_patterns=['*.json','*.safetensors','*.txt']))"
+$revision = Split-Path $snapshot -Leaf
+python -B system/tools/check_lora_v311.py --base-revision $revision --bind
+```
+
+If the artifact is already bound locally, use `python -B system/tools/check_lora_v311.py --smoke` instead. Proceed only after real inference passes. Binding modifies local artifact metadata; do not commit a different base revision as a team release without review.
+
+In **each of the three service terminals**, before restarting the commands in steps 3–5:
+
+```powershell
+$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'
+```
+
+Check the desired profile before using it:
+
+```powershell
+python -B system/tools/check_live_profiles.py --profile lora_v311
+python -B system/tools/check_live_profiles.py --profile rf_lora_v311
+# Only for a configured real judge:
+python -B system/tools/check_live_profiles.py --profile all_v311 --allow-live-judge
+```
+
+Then choose LoRA V3.11, RF V4 + LoRA V3.11, or RF V4 + LoRA V3.11 + Harness V3 in Settings. The local-only combination needs no judge key. The three-method combination requires the real Harness worker setup above. Combined profiles share six probes and use strict consensus. See [LoRA setup](system/docs/LORA_NOTEBOOK_ALIGNMENT.md) and [combined identification](system/docs/ENSEMBLE_IDENTIFICATION_R2.md) for limitations and evaluation commands.
+
+### Everyday startup and troubleshooting
+
+After the first setup, simply repeat steps 3–6 (and any optional environment settings) in three terminals. No dependency reinstall, token regeneration or base model download is needed unless the environment changes. Stop services with Ctrl+C before pulling updates, and preserve your `.local` directory and locally bound LoRA manifest.
+
+| Problem | Check |
+|---|---|
+| `401` / invalid bearer token | Use your locally generated developer token; restart API after rotation. |
+| `503` / live jobs unavailable | Generate local credentials; ensure the API loaded the encryption key. |
+| Job remains queued | Confirm the Stage 2 worker is running from the same checkout, with the same DB and key. |
+| Classifier profile unavailable | Run `python -B system/tools/check_live_profiles.py --profile rf_v4` (substitute the desired profile ID); restart all services. |
+| Harness judge unavailable | Worker requires `--allow-live-judge`, judge credential and frontend consent. |
+| LoRA options missing | Complete binding and set `SYSTEM_ENABLE_EXPERIMENTAL_LORA` in all three terminals. |
+| Provider request fails | Check provider key, routing ID, permissions and quota. Do not automatically resubmit a potentially billable job. |
+
+Optional automated checks (no provider calls):
+
+```powershell
+python -B -m unittest tests.core.test_profiles_registry tests.core.test_f7_polish tests.core.test_ensemble -v
+```
+
+For a full core suite, use `python system/run.py test`; `--research` runs the historical Stage 1 checks and `--all` runs both. Real provider availability, Windows/browser behavior and actual LoRA inference should be verified locally.
 
 ## Developer commands
 
@@ -66,3 +219,7 @@ The chat now sends bounded recent context only with the normal target request, w
 ## F6.1 — Probe-only live Stage 2
 
 The operator reported successful local F6 verification. The live worker now enforces a dedicated probe-only classifier input and validated fixed query plan, retaining the same artifacts and six-additional-probe budget. Legacy initial-response methods remain for research only; live profile publication/rollback must pass compatibility checks. See [F6.1 contract, integration and verification guide](system/docs/STAGE2_ISOLATION_F61.md). F6.1 local verification is pending.
+
+### Optional LoRA V3.11 identification
+
+The imported ten-class checkpoint is registered as `lora/v311`. See [local setup and evaluation](system/docs/LORA_V311.md) before enabling the experimental six-probe profile. The existing default profiles remain unchanged.
