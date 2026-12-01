@@ -23,18 +23,7 @@ When the agentic harness has a fit score below 0.7, or the version is Unknown, t
 **Stage 1** (change detection with hierarchical logistic regression) was built but is deferred. The prototype does not depend on it.
 
 ## Repository layout
-
-Some folders live on separate branches until they are merged into `main`.
-
-| Folder | What is in it | Branch |
-|---|---|---|
-| `collector/` | Collects model answers (`collect.py`, `models.yaml`, personas, raw data per model). | `main` |
-| `cards/` | Model cards as YAML per model and domain (`cards/data/<domain>/<model>.yaml`), checker and scaffold scripts. | `main` |
-| `agent/` | The agentic identifier: `check_chatbot.py`, `identify_api.py`, `card_lookup.py`, tests, `WRITEUP.md`. See `agent/README.md`. | `tiana-pragya/agentic-identifier` |
-| `lora-finetuning/` | LoRA notebooks and README. | `joshua/lora-finetuning-retrain` |
-| `system/` and `tests/` | Combined backend (FastAPI), training orchestrator, release/publish/rollback tools, research dashboard. | `aayush/combined-system` |
-| `demo_ui/` | Streamlit demo (Model Change Monitor). | `sarah/run-demo-cert-fix` |
-
+- yet to be finalized 
 ## Quick start: the demo
 
 1. Check out the demo branch and make sure `agent/`, `cards/`, `collector/` and `demo_ui/` are side by side, with collected data in `collector/data/raw/<model>/`.
