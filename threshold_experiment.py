@@ -186,9 +186,30 @@ def sweep(args):
     order=args.order.split(',')
     if sorted(order)!=sorted(METHODS): raise ValueError('Order must include each method exactly once')
     # Include >1 to disable a stage; RF threshold zero is forced fallback when a candidate exists.
-    grid=[i/20 for i in range(21)]+[1.01]
-    configs=[]
-    for values in itertools.product(grid,repeat=3):
+    grid = [i / 20 for i in range(21)]
+
+    # Minimum allowed confidence for each classifier
+    minimums = {
+        'random_forest': args.min_rf,
+        'harness': args.min_harness,
+        'lora': args.min_lora
+    }
+
+    # Create a separate threshold grid for each classifier
+    grids = []
+
+    for method in METHODS:
+        method_grid = []
+
+        for threshold in grid:
+            if threshold >= minimums[method]:
+                method_grid.append(threshold)
+
+        grids.append(method_grid)
+
+    configs = []
+
+    for values in itertools.product(*grids):
         ts=dict(zip(METHODS,values)); metrics=simulate(rows,order,ts)
         if metrics['coverage'] >= args.min_coverage:
             configs.append({'thresholds':ts,**metrics})
@@ -217,14 +238,30 @@ def test():
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest='command',required=True)
     c=sub.add_parser('collect');c.add_argument('--method',choices=METHODS,required=True);c.add_argument('--partition',choices=('calibration','test'),default='calibration');c.add_argument('--max-cases',type=int);c.add_argument('--allow-live-judge',action='store_true');c.add_argument('--device',choices=('auto','cpu','mps','cuda'),default='auto')
-    s=sub.add_parser('sweep');s.add_argument('--order',default=','.join(METHODS));s.add_argument('--min-coverage',type=float,default=0.9)
-    sub.add_parser('test'); args=p.parse_args()
+    s = sub.add_parser('sweep')
+
+    s.add_argument('--order', default=','.join(METHODS))
+    s.add_argument('--min-coverage', type=float, default=0.9)
+
+    s.add_argument('--min-rf', type=float, default=0.0)
+    s.add_argument('--min-harness', type=float, default=0.0)
+    s.add_argument('--min-lora', type=float, default=0.0)
+
+    sub.add_parser('test')
+    args = p.parse_args()
+
     if not ROOT.is_dir(): p.error('Run from the repository root')
     if args.command=='collect':
         if args.max_cases is not None and args.max_cases<1:p.error('--max-cases must be positive')
         collect(args)
-    elif args.command=='sweep':
-        if not 0<=args.min_coverage<=1:p.error('Coverage must be 0–1')
+    elif args.command == 'sweep':
+        if not 0 <= args.min_coverage <= 1:
+            p.error('Coverage must be 0–1')
+
+        for threshold in [args.min_rf, args.min_harness, args.min_lora]:
+            if not 0 <= threshold <= 1:
+                p.error('Minimum thresholds must be between 0 and 1')
+
         sweep(args)
     else:test()
 if __name__=='__main__':main()
