@@ -199,17 +199,22 @@ def evaluate(root, candidate, output, *, baseline=None, partition='validation', 
     a.write_new(output,a.json_text(result));return result
 
 
-def _profile(root, config):
-    """Validate the same restrictions as the live Stage 2 worker without paid calls."""
+def _profile(root, config, *, probe_only=True):
+    """Validate a live profile, or explicitly inspect a historical predecessor."""
     reg=a.existing(root);cfg=load_pipeline_config(config,reg)
     need(not cfg.stage1.enabled and not cfg.cards_enabled,'Stage 1 and automatic cards must be off')
     defs={};hashes={}
     for choice in cfg.stage2.methods:
         m=artifact_info(reg,choice.artifact_id);check_review_only(m);hashes[m.artifact_id]=m.manifest_sha256
-        strategy=_strategy(root,reg,m,'mock' if m.adapter=='harness' else None)
-        for q in strategy.identifiers[0].required_probes():
-            need(defs.setdefault(q.probe_id,q.prompt_text)==q.prompt_text,'Conflicting probe definitions')
-    need(len(defs)<=6 and 'UI-INITIAL' not in defs,'Prototype probe budget exceeded')
+        if not probe_only:
+            strategy=_strategy(root,reg,m,'mock' if m.adapter=='harness' else None)
+            for q in strategy.identifiers[0].required_probes():
+                need(defs.setdefault(q.probe_id,q.prompt_text)==q.prompt_text,'Conflicting probe definitions')
+    if probe_only:
+        PipelineFactory(reg, real_adapter_constructors(harness_judge_provider='mock')).build_stage2(
+            cfg, probe_only=True, max_probes=6)
+    else:
+        need(len(defs)<=6 and 'UI-INITIAL' not in defs,'Prototype probe budget exceeded')
     return cfg,hashes
 
 
@@ -267,7 +272,7 @@ def publish(root, evidence_path, base_config, name, *, review_note, acknowledge_
     need(metrics==r['candidate']['metrics'] and len(rows)==r['available_cases']==r['evaluated_cases'] and stable_hash([x['case_id'] for x in rows])==r['case_ids_sha256'],'Evaluation rows/metrics inconsistent')
     need(metrics['errors']==metrics['missing_predictions']==metrics['accepted']==0,'Candidate must run without errors, missing predictions or accepted identities')
     need(set(metrics['class_counts'])==set(c.supported_models),'All candidate and cohort labels must be covered')
-    base,oldhashes=_profile(root,Path(base_config));snap=base.snapshot(); prior=next((x['artifact'] for x in snap['stage2']['methods'] if x['adapter']==c.adapter),None)
+    base,oldhashes=_profile(root,Path(base_config),probe_only=False);snap=base.snapshot(); prior=next((x['artifact'] for x in snap['stage2']['methods'] if x['adapter']==c.adapter),None)
     b=r.get('baseline'); paired=r.get('shared_label_comparison')
     if b:
         bm=artifact_info(reg,b['artifact_id']);need(bm.adapter==c.adapter and bm.manifest_sha256==b['manifest_sha256'],'Baseline changed')

@@ -32,6 +32,7 @@ PredictionFunction = Callable[[str], Sequence[float]]
 
 class LoRAIdentifier:
     name = 'lora'
+    evidence_policy = 'legacy_initial'
 
     def __init__(self, manifest: ArtifactManifest, *, predictor: PredictionFunction | None = None):
         if manifest.adapter != 'lora' or manifest.stage != 2:

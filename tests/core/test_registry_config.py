@@ -37,7 +37,7 @@ class ArtifactAndConfigTests(unittest.TestCase):
 
     def test_registry_contains_explicit_versions(self):
         self.assertEqual(set(self.registry.artifact_ids),
-                         {'stage1_lr/v1', 'lora/v1', 'lora/v2', 'harness/v1', 'harness/v2', 'random_forest/v1', 'random_forest/v2'})
+                         {'stage1_lr/v1', 'lora/v1', 'lora/v2', 'harness/v1', 'harness/v2', 'harness/v3', 'random_forest/v1', 'random_forest/v2', 'random_forest/v3'})
 
     def test_registry_has_correct_method_stage_and_support(self):
         lr = self.registry.get('stage1_lr/v1')

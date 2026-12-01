@@ -109,7 +109,7 @@ class ModelCardView(BaseModel):
 
 
 class ResultEvidenceView(BaseModel):
-    target_provider: Literal['openai']
+    target_provider: Literal['openai', 'anthropic', 'google', 'ollama']
     judge: Literal['mock', 'google', 'openai', 'not_configured']
     identity_confirmed: Literal[False]
     baseline_auto_updated: Literal[False]
@@ -118,11 +118,33 @@ class ResultEvidenceView(BaseModel):
 class MethodCandidateView(BaseModel):
     method: Literal['lora', 'harness', 'random_forest']
     artifact_id: str | None = None
-    status: Literal['candidate', 'abstained', 'error', 'not_configured', 'mock_judge']
+    status: Literal['candidate', 'abstained', 'error', 'not_configured', 'mock_judge', 'unseen']
     candidate_model_id: str | None = None
     score: float | None = None
     score_type: str | None = None
     probe_ids_used: list[str] = Field(default_factory=list)
+    diagnostics: dict[str, Any] | None = None
+
+
+class ChatCard(BaseModel):
+    model_id: str
+    card: dict[str, Any] | None = None
+    status: Literal['available', 'unavailable']
+
+
+class ChatCandidateCard(ChatCard):
+    family_id: str
+    comparison: dict[str, Any]
+
+
+class ChatTurnView(BaseModel):
+    prompt: str
+    reply: str | None
+    expected: ChatCard
+    expected_source: Literal['user_expectation', 'reviewed_baseline']
+    candidates: list[ChatCandidateCard]
+    relation: Literal['no_mismatch_detected', 'potential_mismatch', 'disagreement', 'insufficient_evidence', 'unseen']
+    identity_confirmed: Literal[False] = False
 
 
 class UnifiedLiveResult(BaseModel):
@@ -135,6 +157,7 @@ class UnifiedLiveResult(BaseModel):
     evidence: ResultEvidenceView
     method_candidates: list[MethodCandidateView] = Field(default_factory=list)
     candidate_agreement: Literal["none", "single_candidate", "agree", "disagree"] = "none"
+    chat_turn: ChatTurnView | None = None
 
 
 class LiveOpenAIAnalyzeResponse(BaseModel):
@@ -165,7 +188,7 @@ class CapabilitiesResponse(BaseModel):
     stage1_available: bool = False
     accepts_api_keys: bool = False  # True only after authenticated live jobs configured
     live_provider_available: bool = False  # Available to API only when configured
-    live_target_providers: list[str] = ["openai"]
+    live_target_providers: list[str] = ["openai", "anthropic", "google", "ollama"]
     live_judge_available: bool = False
     stage2_review_jobs_supported: bool = True  # API contract only, not worker liveness
     accepted_model_identification_available: bool = False
@@ -210,6 +233,19 @@ class JobStatusResponse(BaseModel):
     error_code: str | None
 
 
+class ConversationPair(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    prompt: str = Field(min_length=1, max_length=8000)
+    reply: str = Field(max_length=24000)
+
+    @field_validator('prompt')
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError('Conversation prompt must not be blank')
+        return value
+
+
 class CreateLiveJobRequest(LiveOpenAIAnalyzeRequest):
     """Authenticated live job. Link to a reviewed deployment when available.
 
@@ -218,15 +254,39 @@ class CreateLiveJobRequest(LiveOpenAIAnalyzeRequest):
     """
     mode: Literal["live_target_mock_judge", "live_stage2_review"] = "live_target_mock_judge"
     allow_live_judge: bool = False
+    include_chat_turn: bool = False
+    conversation_history: list[ConversationPair] = Field(default_factory=list, max_length=4)
+    expected_model_id: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
+    provider: Literal["openai", "anthropic", "google", "ollama"] = "openai"
+    api_key: SecretStr | None = None
     target_model: str | None = Field(default=None, min_length=1, max_length=100,
                                       pattern=r"^[A-Za-z0-9._:-]+$")
     deployment_id: str | None = Field(default=None, min_length=1, max_length=100,
                                        pattern=r"^[A-Za-z0-9-]+$")
 
+    @field_validator('api_key')
+    @classmethod
+    def nonblank_key(cls, value):
+        return value
+
     @model_validator(mode='after')
     def target_or_deployment(self):
+        if self.provider != 'ollama' and (self.api_key is None or not self.api_key.get_secret_value().strip()):
+            raise ValueError('Cloud API key required')
+        if self.provider == "google" and self.target_model and ":" in self.target_model:
+            raise ValueError("Google routing ID must be a bare model name")
+        if self.provider != "openai" and self.mode != "live_stage2_review":
+            raise ValueError("Additional target providers require Stage 2 review mode")
         if self.allow_live_judge and self.mode != "live_stage2_review":
             raise ValueError("External judge consent requires Stage 2 review mode")
+        if self.conversation_history and (not self.include_chat_turn or sum(len(t.prompt)+len(t.reply) for t in self.conversation_history)>24000):
+            raise ValueError('Conversation history requires chat mode and at most 24000 characters')
+        if self.include_chat_turn and self.mode != 'live_stage2_review':
+            raise ValueError('Chat results require Stage 2 review mode')
+        if self.expected_model_id is not None and not self.include_chat_turn:
+            raise ValueError('Expected model requires chat mode')
+        if self.expected_model_id is not None and self.deployment_id is not None:
+            raise ValueError('Linked chat derives its expectation from the reviewed baseline')
         if self.target_model is None and self.deployment_id is None:
             raise ValueError('Provide target_model or deployment_id')
         return self
@@ -253,6 +313,7 @@ class LiveJobStatusResponse(BaseModel):
     finished_at: str | None
     attempt_count: int
     result: LiveOpenAIAnalyzeResponse | None
+    partial_chat_turn: ChatTurnView | None = None
     error_code: str | None
     deployment_id: str | None = None
     baseline_revision: int | None = None

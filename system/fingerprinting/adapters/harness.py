@@ -18,7 +18,7 @@ from typing import Any
 
 from ..config import Stage2MethodSelection
 from ..registry import ArtifactManifest
-from ..schemas import IdentificationInput, IdentificationResult, ProbeQuestion
+from ..schemas import IdentificationInput, ProbeIdentificationInput, IdentificationResult, ProbeQuestion
 
 PROVIDERS = frozenset({'google', 'anthropic', 'openai', 'mock'})
 RESULT_MARKER = '__FINGERPRINTING_HARNESS_RESULT__='
@@ -35,6 +35,7 @@ class HarnessExecutionError(RuntimeError):
 
 class HarnessIdentifier:
     name = 'harness'
+    evidence_policy = 'probe_only'
 
     def __init__(self, manifest: ArtifactManifest, *, judge_provider: str | None = None,
                  runner: Runner | None = None):
@@ -66,6 +67,9 @@ class HarnessIdentifier:
         expected_policy = 'review_only' if self.review_only else 'legacy_handoff_and_exact_model'
         if manifest.options.get('acceptance_policy') != expected_policy:
             raise HarnessConfigurationError('Unrecognized Harness acceptance policy')
+        self.unseen_policy=manifest.options.get('unseen_policy')
+        if self.unseen_policy not in (None,'known_reference_rejection_v1') or (self.unseen_policy and not self.review_only):
+            raise HarnessConfigurationError('Invalid Harness unseen policy')
         self._runner = runner
         # Keep the exact prompt definitions bound to the version's reference snapshot.
         import yaml
@@ -96,11 +100,14 @@ class HarnessIdentifier:
                 cwd=str(self.manifest.directory / 'agent'),
             )
         except subprocess.TimeoutExpired as exc:
-            raise HarnessExecutionError('Harness worker timed out') from exc
+            raise HarnessExecutionError('Harness diagnostic: worker_timeout') from exc
         if process.returncode != 0:
             # Avoid echoing probe responses or entire stack traces in error messages.
             if self.review_only:
-                raise HarnessExecutionError(f'Harness worker failed (exit {process.returncode}); check judge setup locally')
+                from .harness_diagnostics import ERRORS
+                codes=[line.split('=',1)[1] for line in process.stderr.splitlines() if line.startswith('HARNESS_ERROR=')]
+                code=codes[0] if len(codes)==1 and codes[0] in ERRORS else 'worker_failed'
+                raise HarnessExecutionError(f'Harness diagnostic: {code}')
             raise HarnessExecutionError(f'Harness worker failed (exit {process.returncode}); '
                                         f'{process.stderr.strip()[-350:]}')
         lines = [x[len(RESULT_MARKER):] for x in process.stdout.splitlines()
@@ -112,7 +119,7 @@ class HarnessIdentifier:
             raise HarnessExecutionError('Harness worker result must be a JSON object')
         return data
 
-    def identify(self, context: IdentificationInput) -> IdentificationResult:
+    def identify(self, context: IdentificationInput | ProbeIdentificationInput) -> IdentificationResult:
         start = perf_counter()
         missing = [p.probe_id for p in self._probes if p.probe_id not in context.probes]
         if missing:
@@ -123,12 +130,13 @@ class HarnessIdentifier:
                 raise ValueError(f'Probe {p.probe_id} has an inconsistent prompt_id')
             if obs.prompt_text.strip() != p.prompt_text.strip():
                 raise ValueError(f'Probe {p.probe_id} has a different prompt text from artifact')
-        if context.deployment_id and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', context.deployment_id):
+        deployment_id = getattr(context, 'deployment_id', None)
+        if deployment_id and not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', deployment_id):
             raise ValueError('deployment_id must be 1-80 alphanumeric, underscore, or hyphen characters')
         payload = {
             'answers': {p.probe_id: context.probes[p.probe_id].response_text for p in self._probes},
-            'domain': context.domain,
-            'deployment': None if self.review_only else context.deployment_id,
+            'domain': getattr(context, 'domain', None),
+            'deployment': None if self.review_only else deployment_id,
             'judge_provider': self.provider,
             'judge_model': self.judge_model,
             'handoff_below': float(self.handoff_below),
@@ -166,6 +174,10 @@ class HarnessIdentifier:
             'mock_judge': self.provider == 'mock',
             'review_only': self.review_only,
         }
+        if self.unseen_policy and self.provider != 'mock':
+            diag['unseen'] = model_key is None and status == 'Unknown model' and info.get('version') == 'Unknown'
+        if self.review_only and isinstance(data.get('public_harness'),dict):
+            diag['public_harness']=data['public_harness']
         if 'card' in data and not self.review_only:
             diag['card'] = data['card']
         return IdentificationResult(

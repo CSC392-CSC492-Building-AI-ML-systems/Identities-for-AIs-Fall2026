@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sqlite3
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ from fastapi.testclient import TestClient
 
 from system.backend.app import create_app
 from system.backend.jobs.live_store import SqliteLiveJobStore
+from system.backend.history_store import HistoryStore
 from system.backend.jobs.live_runner import LiveJobWorker
 from system.backend.providers.openai import ProviderRequestError
 from system.backend.security.auth import LocalTokenAuth
@@ -162,10 +164,31 @@ class LiveJobTests(unittest.TestCase):
             self.assertEqual(conn.execute('SELECT COUNT(*) FROM fingerprint_live_jobs').fetchone()[0],0)
 
     def test_missing_auth_or_crypto_disables_live_service(self):
-        with TestClient(create_app(self.mock, self.live, job_store=self.store)) as client:
-            r=client.post('/api/v1/fingerprint/live-jobs', json=self.payload(),
-                          headers=self.headers())
-            self.assertEqual(r.status_code,503)
+        # A developer may already have local authentication and a Fernet key.
+        # Exercise missing configuration without reading or changing those files.
+        with patch.dict(os.environ, {
+            'SYSTEM_DEV_AUTH_FILE': str(Path(self.temp.name) / 'nonexistent_users.json'),
+            'SYSTEM_JOB_DB_PATH': str(self.db_path),
+            'SYSTEM_SECRET_VAULT_DIR': str(Path(self.temp.name) / 'vault'),
+            'SYSTEM_ENABLE_LEGACY_SYNC_LIVE': '0',
+        }):
+            os.environ.pop('SYSTEM_JOB_FERNET_KEY', None)
+            for missing, config in (
+                ('auth', {'live_job_store': self.store, 'secret_vault': self.vault}),
+                ('crypto', {'token_auth': self.auth}),
+            ):
+                with self.subTest(missing=missing):
+                    with TestClient(create_app(
+                        self.mock, self.live, job_store=self.store,
+                        history_store=HistoryStore(self.db_path), **config,
+                    )) as client:
+                        r = client.post('/api/v1/fingerprint/live-jobs',
+                                        json=self.payload(), headers=self.headers())
+                        self.assertEqual(r.status_code, 503)
+                        caps = client.get('/api/v1/capabilities').json()
+                        self.assertFalse(caps['live_jobs_available'])
+                        self.assertFalse(caps['accepts_api_keys'])
+        self.assertEqual(len(FakeProvider.all_calls), 0)
         caps=self.client.get('/api/v1/capabilities').json()
         self.assertTrue(caps['live_jobs_available'])
         self.assertTrue(caps['accepts_api_keys'])

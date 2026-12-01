@@ -1,0 +1,32 @@
+{
+  "schema": "open_set_evaluation_v1",
+  "artifact_id": "harness/v3",
+  "artifact_manifest_sha256": "f70375098b16d1bb183699db9e3025d7e83f35e576564154de485222e7894937",
+  "dataset_id": "collector_raw/retrain-2026-12-01-known",
+  "split_id": "six_probe_persona_v1",
+  "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+  "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef",
+  "unseen_dataset_id": "collector_raw/retrain-2026-12-01-unseen",
+  "unseen_split_id": "six_probe_persona_v1",
+  "unseen_dataset_manifest_sha256": "b60fd12dbb237606e06d2d0598031f708edd9a6d4440401a662a8ea2c7a4ede0",
+  "unseen_split_manifest_sha256": "6dac47b8b2f59ea706cd9585cf0910fe3957180e954b7265413991b090cea8b3",
+  "selected_panel": [
+    "LM-01",
+    "LM-05",
+    "LM-06",
+    "I1",
+    "I2",
+    "V1-15"
+  ],
+  "independent_holdout_certified": false,
+  "unknown_family_evaluated": false,
+  "target_api_calls": 0,
+  "status": "mock_plumbing_only",
+  "case_limit": 4,
+  "available_primary_cases": 96,
+  "note": "Reconstructed stateless fixed-probe traces. Test personas held out; unseen identities excluded from training, selection, calibration and reference profiles. Not an independent certified holdout. No predictions count as errors/abstentions, never unseen. RF rejection score is not calibrated correctness probability.",
+  "judge_provider": "mock",
+  "judge_calls_attempted": 0,
+  "cases": 4,
+  "errors": 0
+}

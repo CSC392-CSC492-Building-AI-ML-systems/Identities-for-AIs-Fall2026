@@ -242,7 +242,8 @@ def publish_new(destination):
         lock.unlink()
 
 
-def register(root, source, version, *, source_note):
+def register(root, source, version, *, source_note, usage=None):
+    require(usage in (None, 'evaluation_only'), 'Invalid dataset usage')
     require(component(version), 'Invalid dataset version')
     require(isinstance(source_note,str) and bool(source_note.strip()), 'Supply a source note')
     dataset_id = 'collector_raw/' + version
@@ -255,6 +256,7 @@ def register(root, source, version, *, source_note):
         report, _ = scan(root, stage / 'raw')
         report.update(dataset_id=dataset_id, source_note=source_note, privacy_review='pending',
                       license_review='pending', source_archive_sha256=digest(Path(source)) if Path(source).is_file() else None)
+        if usage is not None: report['usage']=usage
         write_new(stage/'manifest.json', json_text(report))
         write_new(stage/'README.md', f'# Dataset {dataset_id}\n\nRaw unreviewed collector snapshot. See manifest.json for integrity and quality counts.\nReview privacy and licenses before sharing. No model has been trained or activated.\n')
     return {'dataset_id':dataset_id,'manifest_sha256':digest(destination/'manifest.json'), 'summary':report['summary']}
@@ -273,6 +275,9 @@ def load_snapshot(root, dataset_id, *, eligibility_policy=CURRENT_ELIGIBILITY):
         require(len(result)==len(entries), 'Duplicate manifest path')
         return result
     require(inventory(manifest.get('files')) == inventory(report['files']), 'Raw snapshot differs from registered manifest')
+    if 'usage' in manifest:
+        require(manifest['usage']=='evaluation_only', 'Invalid dataset usage')
+        report['usage']=manifest['usage']
     return base, digest(manifest_path), report, rows
 
 
@@ -505,6 +510,7 @@ def inspect_snapshot(root,dataset_id,split_id=None):
             'persona_partitions':split_meta.get('persona_partitions'),
             'split_manifest_sha256':digest(directory/'split_manifest.json'),
             'eligibility_policy':report['eligibility_policy'],'summary':report['summary'],
+            **({'usage':report['usage']} if 'usage' in report else {}),
             'partitions':{k:{'records':len(v),'models':sorted({r['model_id'] for r in v})} for k,v in generated.items()},
             'independent_holdout_certified':False}
 

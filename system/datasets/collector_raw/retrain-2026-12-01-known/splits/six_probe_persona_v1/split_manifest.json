@@ -1,0 +1,149 @@
+{
+  "algorithm": "fixed_probe_persona_holdout_v1",
+  "catalog_sha256": "c6606fbeb727a121800baacca5c7224c68940a589860d870472ace87138d6df4",
+  "dataset_id": "collector_raw/retrain-2026-12-01-known",
+  "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+  "eligibility_policy": "include_blank_without_error_v2",
+  "partitions": {
+    "calibration": {
+      "by_model": {
+        "claude-haiku-4.5": 18,
+        "claude-sonnet-5.5": 18,
+        "gemini-3.8-flash": 18,
+        "gemma3-4b": 18,
+        "gpt-5.6-luna": 18,
+        "gpt-5.6-terra": 18,
+        "llama3.1-8b": 18,
+        "llama3.2-3b": 18,
+        "qwen3-8b": 18,
+        "qwen3.5-9b": 18
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 180
+      },
+      "groups": 1,
+      "missing_models": [],
+      "records": 180,
+      "sha256": "56f6258bcc18966cb0e18bb9237d52402225654027bd52a0bf2bfc7469e857d5"
+    },
+    "excluded": {
+      "by_model": {
+        "claude-haiku-4.5": 632,
+        "claude-sonnet-5.5": 624,
+        "gemini-3.8-flash": 685,
+        "gemma3-4b": 624,
+        "gpt-5.6-luna": 624,
+        "gpt-5.6-terra": 624,
+        "llama3.1-8b": 624,
+        "llama3.2-3b": 624,
+        "qwen3-8b": 624,
+        "qwen3.5-9b": 624
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 6309
+      },
+      "groups": 30,
+      "missing_models": [],
+      "records": 6309,
+      "sha256": "af40764b8fa70b791800610f2fe6d499317d49244a25c9eaa6644f8d45409f2c"
+    },
+    "test": {
+      "by_model": {
+        "claude-haiku-4.5": 36,
+        "claude-sonnet-5.5": 36,
+        "gemini-3.8-flash": 36,
+        "gemma3-4b": 36,
+        "gpt-5.6-luna": 36,
+        "gpt-5.6-terra": 36,
+        "llama3.1-8b": 36,
+        "llama3.2-3b": 36,
+        "qwen3-8b": 36,
+        "qwen3.5-9b": 36
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 360
+      },
+      "groups": 2,
+      "missing_models": [],
+      "records": 360,
+      "sha256": "26d82bfea99cd4a91b1b49111398d6fced3dd09f47fe2bb23f7c5713a68e8d61"
+    },
+    "train": {
+      "by_model": {
+        "claude-haiku-4.5": 72,
+        "claude-sonnet-5.5": 72,
+        "gemini-3.8-flash": 72,
+        "gemma3-4b": 72,
+        "gpt-5.6-luna": 72,
+        "gpt-5.6-terra": 72,
+        "llama3.1-8b": 72,
+        "llama3.2-3b": 72,
+        "qwen3-8b": 72,
+        "qwen3.5-9b": 72
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 720
+      },
+      "groups": 4,
+      "missing_models": [],
+      "records": 720,
+      "sha256": "91ba1c238d0fb0dd49c3483c967090c962d0cda45bf5eb319d6315d61857b22b"
+    },
+    "validation": {
+      "by_model": {
+        "claude-haiku-4.5": 18,
+        "claude-sonnet-5.5": 18,
+        "gemini-3.8-flash": 18,
+        "gemma3-4b": 18,
+        "gpt-5.6-luna": 18,
+        "gpt-5.6-terra": 18,
+        "llama3.1-8b": 18,
+        "llama3.2-3b": 18,
+        "qwen3-8b": 18,
+        "qwen3.5-9b": 18
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 180
+      },
+      "groups": 1,
+      "missing_models": [],
+      "records": 180,
+      "sha256": "9edb5e59895d70f5b6078f4cbf5a1abf1a115bfaa970ed30a294a4b97da06a6f"
+    }
+  },
+  "persona_partitions": {
+    "calibration": [
+      "P12"
+    ],
+    "test": [
+      "BK4",
+      "P15"
+    ],
+    "train": [
+      "BK1",
+      "BK2",
+      "P01",
+      "P13"
+    ],
+    "validation": [
+      "BK3"
+    ]
+  },
+  "probe_pool": [
+    "LM-01",
+    "LM-05",
+    "LM-06",
+    "I1",
+    "I2",
+    "V1-15"
+  ],
+  "prompt_set_version": "fingerprint_v0",
+  "schema_version": "1.0",
+  "split_id": "six_probe_persona_v1",
+  "status": "candidate_split_not_certified_holdout",
+  "warnings": [
+    "Fixed probes intentionally repeat across partitions; personas do not.",
+    "Trace groups are reconstructed from model/persona/sample/config metadata, not recorded session IDs.",
+    "No independent holdout or unknown-family certification; check historical overlaps."
+  ]
+}

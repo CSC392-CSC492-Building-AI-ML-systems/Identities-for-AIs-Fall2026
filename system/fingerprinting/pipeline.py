@@ -10,7 +10,7 @@ from time import perf_counter
 from typing import Callable
 
 from .interfaces import CardResolver, Stage1Strategy, Stage2Strategy, TargetClient
-from .schemas import FinalResult, FingerprintRequest, IdentificationInput, PipelineResult, Stage1Result
+from .schemas import FinalResult, FingerprintRequest, IdentificationInput, ProbeIdentificationInput, PipelineResult, Stage1Result
 
 
 class FingerprintPipeline:
@@ -91,10 +91,10 @@ class FingerprintPipeline:
 
         trace.append('stage2:entered')
         try:
-            s2 = self.stage2.execute(
-                IdentificationInput(initial=request.initial,
-                                    deployment_id=request.deployment_id, domain=request.domain),
-                target_client)
+            context = (ProbeIdentificationInput() if getattr(self.stage2, 'probe_only', False)
+                       else IdentificationInput(initial=request.initial,
+                               deployment_id=request.deployment_id, domain=request.domain))
+            s2 = self.stage2.execute(context, target_client)
             if s2.accepted_model_id is not None:
                 model_id = s2.accepted_model_id
                 if request.expected_model_id is None:

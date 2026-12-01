@@ -1,0 +1,275 @@
+{
+  "source_archive": "Identities-for-AIs-Fall2026_demoUI.zip",
+  "files": {
+    "system/frontend/demo_ui/UPSTREAM_README.md": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/README.md",
+      "sha256": "00014a0b51d314648563299b97c3ffe0d103859d7189289b90bf9e5d9c9d66f5"
+    },
+    "tests/frontend/reference/test_ui.py.source": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/test_ui.py",
+      "sha256": "90db85b54ae00d61384cdc8a95c7659b0d65a7bb9f0e90f352f83f6c9a786e5a"
+    },
+    "system/frontend/demo_ui/upstream/app.py.source": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/app.py",
+      "sha256": "09c76b27194a1a0774095df01bebd5792d3b52b8852b203357764a96625d0365"
+    },
+    "system/frontend/demo_ui/upstream/backend.py.source": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/backend.py",
+      "sha256": "76e82722c643481dc037809f2646b043591ae1d1a58855ec51765e5bb70fd2f4"
+    },
+    "system/frontend/demo_ui/upstream/requirements.txt.source": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/requirements.txt",
+      "sha256": "37f8da19eb87770e90a2f8a236d881d430bf117afdefb6f6a237556605b836a8"
+    },
+    "system/frontend/demo_ui/upstream/run_demo.sh.source": {
+      "source": "Identities-for-AIs-Fall2026/demo_ui/run_demo.sh",
+      "sha256": "9083215bb791e46759a93375f69ae43a557011e14eaba5cdd08d05f43692fbb4"
+    }
+  },
+  "existing_harness_files": [
+    {
+      "source": "agent/identify.py",
+      "destination": "system/models/harness/v1/agent/identify.py",
+      "identical": true
+    },
+    {
+      "source": "agent/identify_api.py",
+      "destination": "system/models/harness/v1/agent/identify_api.py",
+      "identical": true
+    },
+    {
+      "source": "agent/probe_identify.py",
+      "destination": "system/models/harness/v1/agent/probe_identify.py",
+      "identical": true
+    },
+    {
+      "source": "agent/check_chatbot.py",
+      "destination": "system/models/harness/v1/agent/check_chatbot.py",
+      "identical": true
+    },
+    {
+      "source": "agent/card_lookup.py",
+      "destination": "system/models/harness/v1/agent/card_lookup.py",
+      "identical": true
+    },
+    {
+      "source": "agent/test_rules.py",
+      "destination": "system/models/harness/v1/agent/test_rules.py",
+      "identical": true
+    }
+  ],
+  "other_changed_files_for_review": [
+    {
+      "source": "cards/cardlib.py",
+      "destination": "cards/cardlib.py",
+      "status": "different",
+      "sha256": "5917397b1b4ec15cba7c0fe70d9011a0db00de0c46b01794f5920482acd59ccc"
+    },
+    {
+      "source": "cards/check_cards.py",
+      "destination": "cards/check_cards.py",
+      "status": "different",
+      "sha256": "3f67992bf3ca88eb1294b7bd8402b65832f91db1ff9247eec7a15a3665f125a4"
+    },
+    {
+      "source": "cards/data/compliance/claude-haiku-4.5.yaml",
+      "destination": "cards/data/compliance/claude-haiku-4.5.yaml",
+      "status": "different",
+      "sha256": "21546a27d83fa06b4d6440fdb251e78d71a11b06482393c2453edace9e5ea2a6"
+    },
+    {
+      "source": "cards/data/compliance/claude-sonnet-5.5.yaml",
+      "destination": "cards/data/compliance/claude-sonnet-5.5.yaml",
+      "status": "different",
+      "sha256": "8902c708921aeae6a3eccc9fff6e36deec8ec93e844e39f4a34ec785273fffe5"
+    },
+    {
+      "source": "cards/data/compliance/gemini-3.1-pro.yaml",
+      "destination": "cards/data/compliance/gemini-3.1-pro.yaml",
+      "status": "different",
+      "sha256": "6e944d69b7599822e0ff6247775feae307548c26f67e6cafdf27f2ce27b2ab19"
+    },
+    {
+      "source": "cards/data/compliance/gemini-3.8-flash.yaml",
+      "destination": "cards/data/compliance/gemini-3.8-flash.yaml",
+      "status": "different",
+      "sha256": "899de2ec38a22700f6c35da950c31fd014efeb09a8e364bf5d11afb051f84dc6"
+    },
+    {
+      "source": "cards/data/compliance/gpt-5.6-luna.yaml",
+      "destination": "cards/data/compliance/gpt-5.6-luna.yaml",
+      "status": "different",
+      "sha256": "1ac228919d08e0007a9df95d774f57643d23d297c3548560de8a4ce781c82fdd"
+    },
+    {
+      "source": "cards/data/compliance/gpt-5.6-terra.yaml",
+      "destination": "cards/data/compliance/gpt-5.6-terra.yaml",
+      "status": "different",
+      "sha256": "61ea58cde550778fb7e12bc1cca9a065b89519e7a837e271b26aea09d61c6a24"
+    },
+    {
+      "source": "cards/data/evaluation/claude-haiku-4.5.yaml",
+      "destination": "cards/data/evaluation/claude-haiku-4.5.yaml",
+      "status": "different",
+      "sha256": "7176288f9a715fde7c946048c095b9540d46ab29548f1b30ae3706854eae1e24"
+    },
+    {
+      "source": "cards/data/evaluation/claude-sonnet-5.5.yaml",
+      "destination": "cards/data/evaluation/claude-sonnet-5.5.yaml",
+      "status": "different",
+      "sha256": "1db050248afe084569fc52bd8ea8d46b42738f87d1fccbcbf9bc2e3568ed92dd"
+    },
+    {
+      "source": "cards/data/evaluation/gemini-3.1-pro.yaml",
+      "destination": "cards/data/evaluation/gemini-3.1-pro.yaml",
+      "status": "different",
+      "sha256": "0f3709ad47b33e13c8830868b646ee9c8dc70a5fb1401a129ab4741dd41b87ad"
+    },
+    {
+      "source": "cards/data/evaluation/gemini-3.8-flash.yaml",
+      "destination": "cards/data/evaluation/gemini-3.8-flash.yaml",
+      "status": "different",
+      "sha256": "90cc6daf5fc24b156313ec38255e2dc60ec1a23ab5ef8a02ca3e14909db01d86"
+    },
+    {
+      "source": "cards/data/evaluation/gpt-5.6-luna.yaml",
+      "destination": "cards/data/evaluation/gpt-5.6-luna.yaml",
+      "status": "different",
+      "sha256": "eec5d3a423d9d3ad49e297f405e6d34f66c79400afed3f6d5c84139ee65b22d7"
+    },
+    {
+      "source": "cards/data/evaluation/gpt-5.6-terra.yaml",
+      "destination": "cards/data/evaluation/gpt-5.6-terra.yaml",
+      "status": "different",
+      "sha256": "cd87c1b328579500ba370696e2d6b3eab7d012eb1665a5737dc079de08c001ba"
+    },
+    {
+      "source": "cards/data/governance/claude-haiku-4.5.yaml",
+      "destination": "cards/data/governance/claude-haiku-4.5.yaml",
+      "status": "different",
+      "sha256": "6f3fe642c10ac7cf04ef649394ce82a03f298cbccc3e8074a0670f22fa7470bb"
+    },
+    {
+      "source": "cards/data/governance/claude-sonnet-5.5.yaml",
+      "destination": "cards/data/governance/claude-sonnet-5.5.yaml",
+      "status": "different",
+      "sha256": "3adfd3b222c34a36c5702d977e43c7f891718b95be307430331cfd4361302e0c"
+    },
+    {
+      "source": "cards/data/governance/gemini-3.1-pro.yaml",
+      "destination": "cards/data/governance/gemini-3.1-pro.yaml",
+      "status": "different",
+      "sha256": "b566b22a4daea6e1014091ab5a7c39bd16f5f048f5456af74a7af48e91f84013"
+    },
+    {
+      "source": "cards/data/governance/gemini-3.8-flash.yaml",
+      "destination": "cards/data/governance/gemini-3.8-flash.yaml",
+      "status": "different",
+      "sha256": "bf5b2b3b2d33ba37a9b147b3de8e2deb496089d326a4e1473c3c148ad5a6b5a6"
+    },
+    {
+      "source": "cards/data/governance/gpt-5.6-luna.yaml",
+      "destination": "cards/data/governance/gpt-5.6-luna.yaml",
+      "status": "different",
+      "sha256": "e5d99a2d95bc81d3f1445855268f7834809cf3355317584cb5447aaa753092eb"
+    },
+    {
+      "source": "cards/data/governance/gpt-5.6-terra.yaml",
+      "destination": "cards/data/governance/gpt-5.6-terra.yaml",
+      "status": "different",
+      "sha256": "304eb3ce90660d1ada8e6a11c0d40682990e1e17b5358fcfbe836fd2130be30a"
+    },
+    {
+      "source": "cards/data/governance/llama3.1-8b.yaml",
+      "destination": "cards/data/governance/llama3.1-8b.yaml",
+      "status": "different",
+      "sha256": "4321ba3129b0baa8aac3b514486794445910bfccda3da243a5a2e032cb08b798"
+    },
+    {
+      "source": "cards/data/risk/claude-haiku-4.5.yaml",
+      "destination": "cards/data/risk/claude-haiku-4.5.yaml",
+      "status": "different",
+      "sha256": "4479da2e99ecb13e0cef95e6212f15102e22ab2f21359b470f4eda9ee337c6ea"
+    },
+    {
+      "source": "cards/data/risk/claude-sonnet-5.5.yaml",
+      "destination": "cards/data/risk/claude-sonnet-5.5.yaml",
+      "status": "different",
+      "sha256": "3154c167b3e4e5fcd4df4d017e4cfc3156379450d71fab3a67ee05a5377f0b94"
+    },
+    {
+      "source": "cards/data/risk/gemini-3.1-pro.yaml",
+      "destination": "cards/data/risk/gemini-3.1-pro.yaml",
+      "status": "different",
+      "sha256": "51cebcc06e0cd7474351f9018323efdd493d32ec0ca657151cc3db1b81e0e615"
+    },
+    {
+      "source": "cards/data/risk/gemini-3.8-flash.yaml",
+      "destination": "cards/data/risk/gemini-3.8-flash.yaml",
+      "status": "different",
+      "sha256": "cbde46312090102121cac13f8c9e820faf8ebc70f56043b813669b566d06b252"
+    },
+    {
+      "source": "cards/data/risk/gpt-5.6-luna.yaml",
+      "destination": "cards/data/risk/gpt-5.6-luna.yaml",
+      "status": "different",
+      "sha256": "41bc945c1e9ce0614fb36d4fd0422a20fccc58dde22dd4f5f176ef729edbce2a"
+    },
+    {
+      "source": "cards/data/risk/gpt-5.6-terra.yaml",
+      "destination": "cards/data/risk/gpt-5.6-terra.yaml",
+      "status": "different",
+      "sha256": "d01813e9ba3b10855dfdf7ea1fe82dc29023e6d8291da6fbff54d5e1eead9b95"
+    },
+    {
+      "source": "cards/new_model.py",
+      "destination": "cards/new_model.py",
+      "status": "different",
+      "sha256": "af2385e5f4a7f0672a1d3c8c0f9a7102a1bd33951baea1ad034577e8cc428771"
+    },
+    {
+      "source": "cards/README.md",
+      "destination": "cards/README.md",
+      "status": "different",
+      "sha256": "af0e2f37d51fea8584c46516870b7cb18c3a14b199cd486d8a9310801d753b53"
+    },
+    {
+      "source": "cards/show_card.py",
+      "destination": "cards/show_card.py",
+      "status": "different",
+      "sha256": "bcffaf1bd2fa4d6f095567664a32b3bc7090ca37042f95ffee28d10965c38d81"
+    },
+    {
+      "source": "collector/collect.py",
+      "destination": "system/collector/collect.py",
+      "status": "different",
+      "sha256": "6cbfc459c0153bb45a74b7ddf8753e0f60fc4c398380abde64bd2a5a683528e2"
+    },
+    {
+      "source": "collector/models.yaml",
+      "destination": "system/collector/models.yaml",
+      "status": "different",
+      "sha256": "d3e0bf39045440ce8afbb56d0946bed02cd522a4d4690cd5ef3d2d6ecba3807b"
+    },
+    {
+      "source": "collector/prompts/probe_prompts.yaml",
+      "destination": "system/collector/prompts/probe_prompts.yaml",
+      "status": "absent",
+      "sha256": "c8b0d5914bcb0251d017089e787a346ff886dcc276fcb6d63436185922bd4615"
+    },
+    {
+      "source": "collector/README.md",
+      "destination": "system/collector/README.md",
+      "status": "different",
+      "sha256": "63b2deaada31c030781cdde886dbffb627af02d897b57cda11b67661ceed9a12"
+    }
+  ],
+  "raw_comparison": {
+    "branch_rows": 10075,
+    "exact_matches_to_registered_snapshots": 9176,
+    "new_record_ids": 899,
+    "new_records_path": "collector/data/raw/gemma3-4b/training_v1.jsonl",
+    "new_records_nonempty_no_recorded_error": 899,
+    "changed_existing_record_ids": 0
+  }
+}

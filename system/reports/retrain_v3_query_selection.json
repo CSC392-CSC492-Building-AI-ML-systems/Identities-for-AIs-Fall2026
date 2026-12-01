@@ -1,0 +1,1404 @@
+{
+  "status": "exploratory_validation_not_test",
+  "algorithm": "greedy_forward_selection",
+  "objective": "accuracy_then_macro_f1_then_lexicographic_probe_id",
+  "candidate_pool": [
+    "LM-01",
+    "LM-05",
+    "LM-06",
+    "I1",
+    "I2",
+    "V1-15"
+  ],
+  "selected_panel": [
+    "LM-06",
+    "LM-05",
+    "LM-01",
+    "V1-15",
+    "I2"
+  ],
+  "train_traces": 120,
+  "validation_traces": 30,
+  "train_personas": [
+    "BK1",
+    "BK2",
+    "P01",
+    "P13"
+  ],
+  "validation_personas": [
+    "BK3"
+  ],
+  "rounds": [
+    {
+      "budget": 1,
+      "selected": [
+        "LM-06"
+      ],
+      "candidates": [
+        {
+          "added_probe": "I1",
+          "panel": [
+            "I1"
+          ],
+          "accuracy": 0.7,
+          "macro_f1": 0.66
+        },
+        {
+          "added_probe": "I2",
+          "panel": [
+            "I2"
+          ],
+          "accuracy": 0.8333333333333334,
+          "macro_f1": 0.7916666666666666
+        },
+        {
+          "added_probe": "LM-01",
+          "panel": [
+            "LM-01"
+          ],
+          "accuracy": 0.8,
+          "macro_f1": 0.7638095238095237
+        },
+        {
+          "added_probe": "LM-05",
+          "panel": [
+            "LM-05"
+          ],
+          "accuracy": 0.7333333333333333,
+          "macro_f1": 0.7264285714285714
+        },
+        {
+          "added_probe": "LM-06",
+          "panel": [
+            "LM-06"
+          ],
+          "accuracy": 0.8333333333333334,
+          "macro_f1": 0.8123809523809523
+        },
+        {
+          "added_probe": "V1-15",
+          "panel": [
+            "V1-15"
+          ],
+          "accuracy": 0.7333333333333333,
+          "macro_f1": 0.6866666666666665
+        }
+      ],
+      "validation": {
+        "traces": 30,
+        "accuracy": 0.8333333333333334,
+        "macro_f1": 0.8123809523809523,
+        "class_counts": {
+          "claude-haiku-4.5": 3,
+          "claude-sonnet-5.5": 3,
+          "gemini-3.8-flash": 3,
+          "gemma3-4b": 3,
+          "gpt-5.6-luna": 3,
+          "gpt-5.6-terra": 3,
+          "llama3.1-8b": 3,
+          "llama3.2-3b": 3,
+          "qwen3-8b": 3,
+          "qwen3.5-9b": 3
+        },
+        "labels": [
+          "claude-haiku-4.5",
+          "claude-sonnet-5.5",
+          "gemini-3.8-flash",
+          "gemma3-4b",
+          "gpt-5.6-luna",
+          "gpt-5.6-terra",
+          "llama3.1-8b",
+          "llama3.2-3b",
+          "qwen3-8b",
+          "qwen3.5-9b"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ],
+        "classification_report": {
+          "claude-haiku-4.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "claude-sonnet-5.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemini-3.8-flash": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "gemma3-4b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-luna": {
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1-score": 0.6666666666666666,
+            "support": 3.0
+          },
+          "gpt-5.6-terra": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1-score": 0.0,
+            "support": 3.0
+          },
+          "llama3.1-8b": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "llama3.2-3b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3-8b": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "qwen3.5-9b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "accuracy": 0.8333333333333334,
+          "macro avg": {
+            "precision": 0.825,
+            "recall": 0.8333333333333333,
+            "f1-score": 0.8123809523809523,
+            "support": 30.0
+          },
+          "weighted avg": {
+            "precision": 0.825,
+            "recall": 0.8333333333333334,
+            "f1-score": 0.8123809523809524,
+            "support": 30.0
+          }
+        }
+      }
+    },
+    {
+      "budget": 2,
+      "selected": [
+        "LM-06",
+        "LM-05"
+      ],
+      "candidates": [
+        {
+          "added_probe": "I1",
+          "panel": [
+            "LM-06",
+            "I1"
+          ],
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.8564285714285713
+        },
+        {
+          "added_probe": "I2",
+          "panel": [
+            "LM-06",
+            "I2"
+          ],
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.8466666666666667
+        },
+        {
+          "added_probe": "LM-01",
+          "panel": [
+            "LM-06",
+            "LM-01"
+          ],
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.8323809523809522
+        },
+        {
+          "added_probe": "LM-05",
+          "panel": [
+            "LM-06",
+            "LM-05"
+          ],
+          "accuracy": 0.9333333333333333,
+          "macro_f1": 0.9314285714285715
+        },
+        {
+          "added_probe": "V1-15",
+          "panel": [
+            "LM-06",
+            "V1-15"
+          ],
+          "accuracy": 0.8333333333333334,
+          "macro_f1": 0.8123809523809523
+        }
+      ],
+      "validation": {
+        "traces": 30,
+        "accuracy": 0.9333333333333333,
+        "macro_f1": 0.9314285714285715,
+        "class_counts": {
+          "claude-haiku-4.5": 3,
+          "claude-sonnet-5.5": 3,
+          "gemini-3.8-flash": 3,
+          "gemma3-4b": 3,
+          "gpt-5.6-luna": 3,
+          "gpt-5.6-terra": 3,
+          "llama3.1-8b": 3,
+          "llama3.2-3b": 3,
+          "qwen3-8b": 3,
+          "qwen3.5-9b": 3
+        },
+        "labels": [
+          "claude-haiku-4.5",
+          "claude-sonnet-5.5",
+          "gemini-3.8-flash",
+          "gemma3-4b",
+          "gpt-5.6-luna",
+          "gpt-5.6-terra",
+          "llama3.1-8b",
+          "llama3.2-3b",
+          "qwen3-8b",
+          "qwen3.5-9b"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ],
+        "classification_report": {
+          "claude-haiku-4.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "claude-sonnet-5.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemini-3.8-flash": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "gemma3-4b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-luna": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "gpt-5.6-terra": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "llama3.1-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.2-3b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3-8b": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "qwen3.5-9b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "accuracy": 0.9333333333333333,
+          "macro avg": {
+            "precision": 0.95,
+            "recall": 0.9333333333333332,
+            "f1-score": 0.9314285714285715,
+            "support": 30.0
+          },
+          "weighted avg": {
+            "precision": 0.95,
+            "recall": 0.9333333333333333,
+            "f1-score": 0.9314285714285714,
+            "support": 30.0
+          }
+        }
+      }
+    },
+    {
+      "budget": 3,
+      "selected": [
+        "LM-06",
+        "LM-05",
+        "LM-01"
+      ],
+      "candidates": [
+        {
+          "added_probe": "I1",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "I1"
+          ],
+          "accuracy": 0.8666666666666667,
+          "macro_f1": 0.8628571428571428
+        },
+        {
+          "added_probe": "I2",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "I2"
+          ],
+          "accuracy": 0.9,
+          "macro_f1": 0.8666666666666666
+        },
+        {
+          "added_probe": "LM-01",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01"
+          ],
+          "accuracy": 0.9666666666666667,
+          "macro_f1": 0.9657142857142856
+        },
+        {
+          "added_probe": "V1-15",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "V1-15"
+          ],
+          "accuracy": 0.9333333333333333,
+          "macro_f1": 0.9314285714285715
+        }
+      ],
+      "validation": {
+        "traces": 30,
+        "accuracy": 0.9666666666666667,
+        "macro_f1": 0.9657142857142856,
+        "class_counts": {
+          "claude-haiku-4.5": 3,
+          "claude-sonnet-5.5": 3,
+          "gemini-3.8-flash": 3,
+          "gemma3-4b": 3,
+          "gpt-5.6-luna": 3,
+          "gpt-5.6-terra": 3,
+          "llama3.1-8b": 3,
+          "llama3.2-3b": 3,
+          "qwen3-8b": 3,
+          "qwen3.5-9b": 3
+        },
+        "labels": [
+          "claude-haiku-4.5",
+          "claude-sonnet-5.5",
+          "gemini-3.8-flash",
+          "gemma3-4b",
+          "gpt-5.6-luna",
+          "gpt-5.6-terra",
+          "llama3.1-8b",
+          "llama3.2-3b",
+          "qwen3-8b",
+          "qwen3.5-9b"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            1,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ],
+        "classification_report": {
+          "claude-haiku-4.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "claude-sonnet-5.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemini-3.8-flash": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemma3-4b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-luna": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1-score": 0.8571428571428571,
+            "support": 3.0
+          },
+          "gpt-5.6-terra": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.8,
+            "support": 3.0
+          },
+          "llama3.1-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.2-3b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3.5-9b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "accuracy": 0.9666666666666667,
+          "macro avg": {
+            "precision": 0.975,
+            "recall": 0.9666666666666666,
+            "f1-score": 0.9657142857142856,
+            "support": 30.0
+          },
+          "weighted avg": {
+            "precision": 0.975,
+            "recall": 0.9666666666666667,
+            "f1-score": 0.9657142857142857,
+            "support": 30.0
+          }
+        }
+      }
+    },
+    {
+      "budget": 4,
+      "selected": [
+        "LM-06",
+        "LM-05",
+        "LM-01",
+        "V1-15"
+      ],
+      "candidates": [
+        {
+          "added_probe": "I1",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01",
+            "I1"
+          ],
+          "accuracy": 0.9333333333333333,
+          "macro_f1": 0.925
+        },
+        {
+          "added_probe": "I2",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01",
+            "I2"
+          ],
+          "accuracy": 0.9,
+          "macro_f1": 0.8666666666666666
+        },
+        {
+          "added_probe": "V1-15",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01",
+            "V1-15"
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      ],
+      "validation": {
+        "traces": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "class_counts": {
+          "claude-haiku-4.5": 3,
+          "claude-sonnet-5.5": 3,
+          "gemini-3.8-flash": 3,
+          "gemma3-4b": 3,
+          "gpt-5.6-luna": 3,
+          "gpt-5.6-terra": 3,
+          "llama3.1-8b": 3,
+          "llama3.2-3b": 3,
+          "qwen3-8b": 3,
+          "qwen3.5-9b": 3
+        },
+        "labels": [
+          "claude-haiku-4.5",
+          "claude-sonnet-5.5",
+          "gemini-3.8-flash",
+          "gemma3-4b",
+          "gpt-5.6-luna",
+          "gpt-5.6-terra",
+          "llama3.1-8b",
+          "llama3.2-3b",
+          "qwen3-8b",
+          "qwen3.5-9b"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ],
+        "classification_report": {
+          "claude-haiku-4.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "claude-sonnet-5.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemini-3.8-flash": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemma3-4b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-luna": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-terra": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.1-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.2-3b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3.5-9b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 30.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 30.0
+          }
+        }
+      }
+    },
+    {
+      "budget": 5,
+      "selected": [
+        "LM-06",
+        "LM-05",
+        "LM-01",
+        "V1-15",
+        "I2"
+      ],
+      "candidates": [
+        {
+          "added_probe": "I1",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01",
+            "V1-15",
+            "I1"
+          ],
+          "accuracy": 0.9,
+          "macro_f1": 0.8907142857142857
+        },
+        {
+          "added_probe": "I2",
+          "panel": [
+            "LM-06",
+            "LM-05",
+            "LM-01",
+            "V1-15",
+            "I2"
+          ],
+          "accuracy": 1.0,
+          "macro_f1": 1.0
+        }
+      ],
+      "validation": {
+        "traces": 30,
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "class_counts": {
+          "claude-haiku-4.5": 3,
+          "claude-sonnet-5.5": 3,
+          "gemini-3.8-flash": 3,
+          "gemma3-4b": 3,
+          "gpt-5.6-luna": 3,
+          "gpt-5.6-terra": 3,
+          "llama3.1-8b": 3,
+          "llama3.2-3b": 3,
+          "qwen3-8b": 3,
+          "qwen3.5-9b": 3
+        },
+        "labels": [
+          "claude-haiku-4.5",
+          "claude-sonnet-5.5",
+          "gemini-3.8-flash",
+          "gemma3-4b",
+          "gpt-5.6-luna",
+          "gpt-5.6-terra",
+          "llama3.1-8b",
+          "llama3.2-3b",
+          "qwen3-8b",
+          "qwen3.5-9b"
+        ],
+        "confusion_matrix": [
+          [
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            3
+          ]
+        ],
+        "classification_report": {
+          "claude-haiku-4.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "claude-sonnet-5.5": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemini-3.8-flash": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gemma3-4b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-luna": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "gpt-5.6-terra": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.1-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "llama3.2-3b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3-8b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "qwen3.5-9b": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 3.0
+          },
+          "accuracy": 1.0,
+          "macro avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 30.0
+          },
+          "weighted avg": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 30.0
+          }
+        }
+      }
+    }
+  ],
+  "test_used": false
+}

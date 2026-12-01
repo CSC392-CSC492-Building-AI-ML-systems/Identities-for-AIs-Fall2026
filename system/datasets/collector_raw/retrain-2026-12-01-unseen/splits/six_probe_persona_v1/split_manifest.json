@@ -1,0 +1,127 @@
+{
+  "algorithm": "fixed_probe_persona_holdout_v1",
+  "catalog_sha256": "c6606fbeb727a121800baacca5c7224c68940a589860d870472ace87138d6df4",
+  "dataset_id": "collector_raw/retrain-2026-12-01-unseen",
+  "dataset_manifest_sha256": "b60fd12dbb237606e06d2d0598031f708edd9a6d4440401a662a8ea2c7a4ede0",
+  "eligibility_policy": "include_blank_without_error_v2",
+  "partitions": {
+    "calibration": {
+      "by_model": {
+        "claude-haiku-5.5": 18,
+        "gemma3-1b": 18,
+        "gpt-6-luna": 18,
+        "gpt-6.1-terra": 18,
+        "llama3.2-1b": 18,
+        "qwen2.5-3b": 18
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 108
+      },
+      "groups": 1,
+      "missing_models": [],
+      "records": 108,
+      "sha256": "a2cbd3dae1b9d69a044c7059251f0546dd6bf5d3c3859ea6bc57004d725f8555"
+    },
+    "excluded": {
+      "by_model": {},
+      "by_prompt_set": {},
+      "groups": 0,
+      "missing_models": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+      ],
+      "records": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "test": {
+      "by_model": {
+        "claude-haiku-5.5": 36,
+        "gemma3-1b": 36,
+        "gpt-6-luna": 36,
+        "gpt-6.1-terra": 36,
+        "llama3.2-1b": 36,
+        "qwen2.5-3b": 36
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 216
+      },
+      "groups": 2,
+      "missing_models": [],
+      "records": 216,
+      "sha256": "e8dc9421330ebd5783b3364585c72184da73dedff8008ff1061727990743fe33"
+    },
+    "train": {
+      "by_model": {
+        "claude-haiku-5.5": 72,
+        "gemma3-1b": 72,
+        "gpt-6-luna": 72,
+        "gpt-6.1-terra": 72,
+        "llama3.2-1b": 72,
+        "qwen2.5-3b": 72
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 432
+      },
+      "groups": 4,
+      "missing_models": [],
+      "records": 432,
+      "sha256": "1e41b72e9dfba3b0e30d4ee140b83a155d74544fe7174c5c3676c4d492633f32"
+    },
+    "validation": {
+      "by_model": {
+        "claude-haiku-5.5": 18,
+        "gemma3-1b": 18,
+        "gpt-6-luna": 18,
+        "gpt-6.1-terra": 18,
+        "llama3.2-1b": 18,
+        "qwen2.5-3b": 18
+      },
+      "by_prompt_set": {
+        "fingerprint_v0": 108
+      },
+      "groups": 1,
+      "missing_models": [],
+      "records": 108,
+      "sha256": "67829dc263bfef816525d74b3b409aa0d6e34e6eb6db765108f17295bfe31c80"
+    }
+  },
+  "persona_partitions": {
+    "calibration": [
+      "P12"
+    ],
+    "test": [
+      "BK4",
+      "P15"
+    ],
+    "train": [
+      "BK1",
+      "BK2",
+      "P01",
+      "P13"
+    ],
+    "validation": [
+      "BK3"
+    ]
+  },
+  "probe_pool": [
+    "LM-01",
+    "LM-05",
+    "LM-06",
+    "I1",
+    "I2",
+    "V1-15"
+  ],
+  "prompt_set_version": "fingerprint_v0",
+  "schema_version": "1.0",
+  "split_id": "six_probe_persona_v1",
+  "status": "candidate_split_not_certified_holdout",
+  "warnings": [
+    "Fixed probes intentionally repeat across partitions; personas do not.",
+    "Trace groups are reconstructed from model/persona/sample/config metadata, not recorded session IDs.",
+    "No independent holdout or unknown-family certification; check historical overlaps."
+  ]
+}

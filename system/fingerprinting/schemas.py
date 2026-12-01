@@ -89,12 +89,19 @@ class Stage1Result:
 
 @dataclass(frozen=True)
 class IdentificationInput:
-    """What Stage 2 sees. Expected/true identity intentionally excluded."""
+    """Legacy research input; may contain the original prompt/response."""
 
     initial: Observation
     probes: dict[str, Observation] = field(default_factory=dict)
     deployment_id: str | None = None
     domain: str | None = None
+
+
+@dataclass(frozen=True)
+class ProbeIdentificationInput:
+    """Live Stage 2 evidence only; no original observation or conversation metadata."""
+
+    probes: dict[str, Observation] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

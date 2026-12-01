@@ -26,10 +26,11 @@ SAMPLES=(0,1)
 LINES={'claude-haiku-5.5':'Claude Haiku','gpt-6.1-terra':'GPT Terra','gpt-6-luna':'GPT Luna'}
 
 def parameters(raw):
-    if set(raw)-{'judge_provider','judge_model'}: raise ValueError('Unknown Harness builder parameter')
+    if set(raw)-{'judge_provider','judge_model','unseen_policy'}: raise ValueError('Unknown Harness builder parameter')
     p={'judge_provider':'google','judge_model':'gemini-3.8-flash',**raw}
     if p['judge_provider'] not in ('google','openai','mock'): raise ValueError('Choose google, openai or mock; Anthropic transport not validated')
     if not isinstance(p['judge_model'],str) or not p['judge_model'].strip(): raise ValueError('Specify judge model')
+    if 'unseen_policy' in p and p['unseen_policy']!='known_reference_rejection_v1': raise ValueError('Invalid Harness unseen policy')
     return p
 
 def replace_once(text,old,new):
@@ -118,6 +119,10 @@ class HarnessTrainer:
         if not registry.readiness('harness/v1').ready: raise ValueError('Pinned Harness v1 source bundle failed integrity check')
         rows,maps,devs,report=prepare_references(ctx.train_jsonl,ctx.validation_jsonl,{'split_algorithm':ctx.split_algorithm,'probe_pool':ctx.probe_pool,'prompt_set_version':ctx.prompt_set_version},registry.catalog)
         payload=sources(base.directory,maps,devs)
+        if p.get('unseen_policy'):
+            payload['agent/probe_identify.py']=replace_once(payload['agent/probe_identify.py'],
+                'Always pick the closest known version; a separate check decides whether it is really that version.',
+                'Choose a known version only when there is evidence for that exact version. If no known version fits, answer "Unknown" for version, even if the family is familiar. Never invent an individual version outside the known list.')
         promptfile=base.directory/'collector/prompts/fingerprinting_prompts.yaml'
         promptmap={r['id']:r['text'] for r in yaml.safe_load(promptfile.read_text(encoding='utf-8'))['prompts']}
         payload['collector/prompts/fingerprinting_prompts.yaml']=yaml.safe_dump({'prompts':[{'id':q,'text':promptmap[q]} for q in PROBES]},sort_keys=False,allow_unicode=True)

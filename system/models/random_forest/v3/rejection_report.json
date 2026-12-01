@@ -1,0 +1,13 @@
+{
+  "mode": "max_score_known_calibration_v1",
+  "threshold": 0.26,
+  "known_rejection_rate_target": 0.1,
+  "calibration_traces": 30,
+  "calibration_personas": [
+    "P12"
+  ],
+  "calibration_export_sha256": "a1454f2c29f325efe5e2a0518f07c9a42d34a12762790ec878ba37edfb156f28",
+  "known_rejected": 3,
+  "unseen_used": false,
+  "test_used": false
+}

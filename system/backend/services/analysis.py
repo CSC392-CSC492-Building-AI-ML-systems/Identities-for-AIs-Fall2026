@@ -65,7 +65,7 @@ def make_mock_gateway(system_root: Path | None = None) -> MockAnalysisGateway:
         registry.get("harness/v1"), judge_provider="mock", runner=_mock_harness_judge
     )
     pipeline = FingerprintPipeline(
-        None, SingleMethodStrategy(harness), stage1_enabled=False
+        None, SingleMethodStrategy(harness, probe_only=True, max_probes=6), stage1_enabled=False
     )
     workflow = PromptAnalysisService(pipeline, catalog)
     return MockAnalysisGateway(workflow, MockTargetProvider())

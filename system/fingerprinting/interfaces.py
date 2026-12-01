@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Protocol, Sequence
 from .schemas import (FingerprintRequest, IdentificationInput, IdentificationResult,
-                      Observation, ProbeQuestion, Stage1Result, Stage2Run)
+                      Observation, ProbeQuestion, ProbeIdentificationInput, Stage1Result, Stage2Run)
 
 
 class Stage1Strategy(Protocol):
@@ -30,7 +30,7 @@ class Stage2Identifier(Protocol):
     def required_probes(self) -> Sequence[ProbeQuestion]:
         ...
 
-    def identify(self, context: IdentificationInput) -> IdentificationResult:
+    def identify(self, context: IdentificationInput | ProbeIdentificationInput) -> IdentificationResult:
         ...
 
 
@@ -46,7 +46,7 @@ class Stage2Strategy(Protocol):
 
     name: str
 
-    def execute(self, context: IdentificationInput,
+    def execute(self, context: IdentificationInput | ProbeIdentificationInput,
                 target_client: TargetClient | None = None) -> Stage2Run:
         ...
 

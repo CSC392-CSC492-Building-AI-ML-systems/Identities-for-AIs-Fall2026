@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+import math
+import tempfile
 from collections import Counter,defaultdict
 from pathlib import Path
 from ..adapters import rf_features, rf_panel_features as features
@@ -84,7 +86,7 @@ class RandomForestTrainer:
         import joblib, sklearn, pandas, numpy
         if ctx.split_algorithm!=d.PANEL_ALGORITHM:raise ValueError('RF trainer requires split-panel fixed probe protocol')
         params=ctx.parameters
-        if set(params)-{'probe_budget','n_estimators','seed','min_samples_leaf','max_depth','prompt_definitions'}:
+        if set(params)-{'probe_budget','n_estimators','seed','min_samples_leaf','max_depth','prompt_definitions','known_rejection_rate'}:
             raise ValueError('Unknown RF training parameter')
         pool=ctx.probe_pool; prompt_set=ctx.prompt_set_version
         defs=params.get('prompt_definitions')
@@ -97,11 +99,32 @@ class RandomForestTrainer:
         train=load_traces(ctx.train_jsonl,pool,prompt_set); val=load_traces(ctx.validation_jsonl,pool,prompt_set)
         selected,model,rounds=fit_greedy(train,val,pool,budget=budget,estimators=estimators,seed=seed,min_samples_leaf=leaf,max_depth=depth)
         out=ctx.output_dir; labels=list(model.classes_)
+        rejection = None
+        if 'known_rejection_rate' in params:
+            rate = params['known_rejection_rate']
+            if isinstance(rate, bool) or not isinstance(rate,(int,float)) or not 0 <= rate < 1:
+                raise ValueError('Invalid known rejection rate')
+            if ctx.system_root is None: raise ValueError('Calibration requires pinned dataset root')
+            with tempfile.TemporaryDirectory() as temp:
+                path=Path(temp)/'calibration.jsonl'
+                exported=d.export(ctx.system_root,ctx.dataset_id,ctx.split_id,'calibration',path)
+                if exported['split_manifest_sha256']!=ctx.split_manifest_sha256: raise ValueError('Calibration split changed')
+                cal=load_traces(path,pool,prompt_set)
+            if set(labels)!={t['model_id'] for t in cal} or {t['persona_id'] for t in cal}&{t['persona_id'] for t in train+val}:
+                raise ValueError('Calibration classes/personas mismatch')
+            probs=model.predict_proba(matrices(cal,selected)); scores=sorted(map(float,probs.max(axis=1)))
+            threshold=scores[math.floor(rate*len(scores))]
+            rejection={'mode':'max_score_known_calibration_v1','threshold':threshold,'known_rejection_rate_target':rate,
+                       'calibration_traces':len(cal),'calibration_personas':sorted({t['persona_id'] for t in cal}),
+                       'calibration_export_sha256':exported['sha256'],'known_rejected':sum(x<threshold for x in scores),
+                       'unseen_used':False,'test_used':False}
         joblib.dump(model,out/'classifier.joblib',compress=3)
         shutil.copyfile(Path(features.__file__),out/'feature_extractor.py'); shutil.copyfile(Path(rf_features.__file__),out/'base_text_features.py')
         a.write_new(out/'feature_manifest.json',a.json_text({'feature_abi':features.FEATURE_ABI,'target':'model_key','feature_columns':features.columns(selected),'probes':[{'id':p,'text':defs[p]} for p in selected]}))
         a.write_new(out/'validation_report.json',a.json_text({'status':'exploratory_validation_not_test','algorithm':'greedy_forward_selection','objective':'accuracy_then_macro_f1_then_lexicographic_probe_id','candidate_pool':pool,'selected_panel':selected,'train_traces':len(train),'validation_traces':len(val),'train_personas':sorted({t['persona_id'] for t in train}),'validation_personas':sorted({t['persona_id'] for t in val}),'rounds':rounds,'test_used':False}))
+        if rejection is not None: a.write_new(out/'rejection_report.json',a.json_text(rejection))
         payloads=['classifier.joblib','feature_manifest.json','feature_extractor.py','base_text_features.py','validation_report.json']
+        if rejection is not None: payloads.append('rejection_report.json')
         a.write_new(out/'manifest.json',a.json_text({'schema_version':'1.0','artifact_id':ctx.artifact_id,'adapter':'random_forest','stage':2,'kind':'sklearn_classifier','supported_models':labels,'required_files':[{'path':p,'sha256':a.digest(out/p)} for p in payloads],
-            'options':{'feature_abi':features.FEATURE_ABI,'label_order':labels,'probe_ids':selected,'sklearn_version':sklearn.__version__,'acceptance_policy':{'mode':'review_only'},'input_policy':'fixed_probe_text_only','n_estimators':estimators,'random_state':seed,'min_samples_leaf':leaf,'max_depth':depth},
+            'options':{'feature_abi':features.FEATURE_ABI,'label_order':labels,'probe_ids':selected,'sklearn_version':sklearn.__version__,'acceptance_policy':{'mode':'review_only'},'input_policy':'fixed_probe_text_only','n_estimators':estimators,'random_state':seed,'min_samples_leaf':leaf,'max_depth':depth, **({'unseen_policy':rejection} if rejection is not None else {})},
             'provenance':{'source':'LLMmap-inspired RF trainer, existing stylometric features plus hashed lexical features','training_code_revision':'sha256:'+a.digest(Path(__file__)),'runtime_dependencies':{'python':sys.version.split()[0],'scikit-learn':sklearn.__version__,'joblib':joblib.__version__,'pandas':pandas.__version__,'numpy':numpy.__version__},'training_dataset_id':ctx.dataset_id,'split_id':ctx.split_id,'dataset_manifest_sha256':ctx.dataset_manifest_sha256,'split_manifest_sha256':ctx.split_manifest_sha256,'eligibility_policy':ctx.eligibility_policy,'training_traces':len(train),'validation_traces':len(val),'test_used':False}}))

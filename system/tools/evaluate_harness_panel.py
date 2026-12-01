@@ -47,7 +47,8 @@ def evaluate(root,config,output,*,partition='validation',max_cases=None,allow_li
     if provider!='mock':
         # Do not persist judge reasons or probe text; those can echo private data.
         result['candidate_metrics']=report.metrics
-        result['rows']=[{'case_id':r['case_id'],'actual_model':r['actual_model'],'candidate_model':x['candidate_model'],'score':x['score'],'outcome':x['outcome']} for r,x in zip(report.rows,attempts)]
+        from fingerprinting.adapters.harness_diagnostics import public_diagnostics
+        result['rows']=[{'case_id':r['case_id'],'actual_model':r['actual_model'],'candidate_model':x['candidate_model'],'score':x['score'],'outcome':x['outcome'],'diagnostics':public_diagnostics(x,m.supported_models)} for r,x in zip(report.rows,attempts)]
     else:result['note']='Mock judge guesses randomly; identification accuracy intentionally omitted.'
     a.write_new(output,a.json_text(result));return result
 

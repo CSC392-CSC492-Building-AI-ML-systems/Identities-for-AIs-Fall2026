@@ -51,17 +51,30 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertEqual(m['accuracy'],0);self.assertEqual(m['candidate_coverage'],0);self.assertEqual(m['errors'],1)
         self.assertIn(r.MISSING,m['confusion_labels'])
 
-    def test_publish_and_rollback_without_activation(self):
+    def test_publish_and_reject_legacy_rollback_without_activation(self):
         original=a.digest(self.base);out=self.publish(self.evidence,'test-release')
         self.assertFalse(out['activated']);self.assertEqual(a.digest(self.base),original)
         dest=Path(out['config_path']);cfg,_=r._profile(self.root,dest)
         self.assertEqual(cfg.stage2.methods[0].artifact_id,'random_forest/v2')
         self.assertEqual(out['evaluation_sha256'],a.digest(dest.parent/'evaluation.json'))
         with self.assertRaisesRegex(ValueError,'already exists'):self.publish(self.evidence,'test-release')
-        rb=r.rollback(self.root,'test-release','test-rollback',review_note=self.note)
-        cfg,_=r._profile(self.root,Path(rb['config_path']));self.assertEqual(cfg.stage2.methods[0].artifact_id,'random_forest/v1')
+        # RF v1 remains a research artifact, but is no longer a valid live rollback.
+        with self.assertRaisesRegex(ValueError,'not a declared probe-only identifier'):
+            r.rollback(self.root,'test-release','test-rollback',review_note=self.note)
         self.assertEqual(a.digest(self.base),original)
-        self.assertTrue({'test-release','test-rollback'}<={x['release_id'] for x in r.history(self.root)})
+        self.assertFalse((self.root/'.local/releases/test-rollback').exists())
+        self.assertTrue({'test-release'}<={x['release_id'] for x in r.history(self.root)})
+
+    def test_compatible_live_rollback_without_activation(self):
+        base=self.root/'config/experiments/live_stage2_review.yaml'
+        original=a.digest(base)
+        out=r.publish(self.root,self.evidence,base,'compatible-release',review_note=self.note,acknowledge_exploratory=True)
+        self.assertFalse(out['activated'])
+        rb=r.rollback(self.root,'compatible-release','compatible-rollback',review_note=self.note)
+        cfg,_=r._profile(self.root,Path(rb['config_path']))
+        self.assertEqual({m.artifact_id for m in cfg.stage2.methods},{'random_forest/v2','harness/v2'})
+        self.assertFalse(rb['activated'])
+        self.assertEqual(a.digest(base),original)
 
     def test_acknowledgement_required(self):
         with self.assertRaisesRegex(ValueError,'Explicit exploratory review'):r.publish(self.root,self.evidence,self.base,'no-approval',review_note=self.note)

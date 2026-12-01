@@ -33,6 +33,31 @@ def main() -> None:
         check_chatbot.DEPLOYMENTS = Path(os.environ['FINGERPRINTING_DEPLOYMENTS_DIR']).resolve()
 
     request = json.load(sys.stdin)
+    if review_only and request['judge_provider'] != 'mock':
+        # Override only the imported transport, leaving pinned reference and rule code intact.
+        from judge_transport import call_judge
+        check_chatbot.call_llm = call_judge
+    diagnostic = {}
+    if review_only and request['judge_provider'] != 'mock':
+        from harness_diagnostics import rule_code
+        original_rules=check_chatbot.apply_rules
+        original_misfits=check_chatbot.code_misfits
+        original_sibling=check_chatbot.sibling_check
+        def rules(*args, **kwargs):
+            result=original_rules(*args, **kwargs)
+            diagnostic['rule']=rule_code(result[1])
+            return result
+        def misfits(*args, **kwargs):
+            result=original_misfits(*args, **kwargs)
+            diagnostic['misfits']=result
+            return result
+        def sibling(*args, **kwargs):
+            result=original_sibling(*args, **kwargs)
+            diagnostic['sibling_adjusted']=bool(result[1])
+            return result
+        check_chatbot.apply_rules=rules
+        check_chatbot.code_misfits=misfits
+        check_chatbot.sibling_check=sibling
     response = identify(
         answers=request['answers'],
         domain=request.get('domain'),
@@ -41,6 +66,12 @@ def main() -> None:
         judge_model=request['judge_model'],
         handoff_below=request['handoff_below'],
     )
+    if review_only and request['judge_provider'] != 'mock':
+        version=(response.get('judge') or {}).get('version')
+        diagnostic['judge_candidate_model_id']=next((k for k,v in check_chatbot.MODELS.items() if v[1]==version),None)
+        diagnostic['fit_score']=response.get('fit_score')
+        diagnostic['legacy_handoff']=response.get('handoff_to_next_method')
+        response['public_harness']=diagnostic
     print(MARKER + json.dumps(response, ensure_ascii=False, allow_nan=False))
 
 
@@ -48,5 +79,7 @@ if __name__ == '__main__':
     try:
         main()
     except Exception as exc:
-        print(f'{type(exc).__name__}: {exc}', file=sys.stderr)
+        from harness_diagnostics import ERRORS
+        code=getattr(exc,'category',None)
+        print('HARNESS_ERROR='+ (code if isinstance(code,str) and code in ERRORS else 'worker_failed'),file=sys.stderr)
         sys.exit(2)

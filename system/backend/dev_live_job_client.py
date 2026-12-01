@@ -28,25 +28,28 @@ def main(argv: list[str] | None=None) -> int:
     connection = p.add_mutually_exclusive_group(required=True)
     connection.add_argument('--model', help='Provider routing model ID (unlinked job, not fingerprint ground truth)')
     connection.add_argument('--deployment-id', help='Owned deployment ID; backend resolves routing model')
+    p.add_argument('--provider', choices=('openai','anthropic','google','ollama'), default='openai')
     p.add_argument('--prompt', help='User prompt; omit to type it interactively (avoids shell history)')
     p.add_argument('--timeout', type=int, default=240, help='Maximum seconds to poll (30-600)')
     p.add_argument("--stage2", action="store_true", help="Use the review-only Stage 2 worker")
     p.add_argument("--allow-live-judge", action="store_true", help="Consent to sending probe responses and references to the configured judge")
     args=p.parse_args(argv)
+    if args.provider != "openai" and not args.stage2:
+        p.error("Additional providers require --stage2")
     if args.allow_live_judge and not args.stage2:
         p.error("--allow-live-judge requires --stage2")
     if not 30 <= args.timeout <= 600:
         p.error('--timeout must be between 30 and 600')
     prompt = args.prompt if args.prompt is not None else input('Prompt to analyze: ')
     bearer=getpass.getpass('Local backend bearer token (not echoed): ')
-    key=getpass.getpass('OpenAI target API key (not echoed): ')
+    key='local-ollama-no-key' if args.provider=='ollama' else getpass.getpass('Target API key (not echoed): ')
     if not (prompt.strip() and bearer.strip() and key.strip()):
         print('Prompt, bearer token and API key required',file=sys.stderr)
         return 2
     headers={'Authorization':f'Bearer {bearer}'}
     try:
-        with httpx.Client(timeout=15,trust_env=False) as client:
-            payload={'prompt_text':prompt,'provider':'openai',
+        with httpx.Client(timeout=15,trust_env=False,follow_redirects=False) as client:
+            payload={'prompt_text':prompt,'provider':args.provider,
                      'api_key':key,'use_stage1':False}
             if args.stage2:
                 payload.update(mode='live_stage2_review',allow_live_judge=args.allow_live_judge)

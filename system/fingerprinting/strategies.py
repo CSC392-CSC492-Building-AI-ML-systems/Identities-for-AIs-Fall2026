@@ -14,7 +14,7 @@ from time import perf_counter
 from typing import Sequence
 
 from .interfaces import Stage2Identifier, TargetClient
-from .schemas import IdentificationInput, IdentificationResult, Observation, Stage2Run
+from .schemas import IdentificationInput, ProbeIdentificationInput, IdentificationResult, Observation, ProbeQuestion, Stage2Run
 
 
 class MissingProbeError(RuntimeError):
@@ -38,28 +38,87 @@ class ReplayTargetClient:
         return observation
 
 
+def _validate_probe_plan(methods, max_probes):
+    """Freeze trusted adapter requirements and validate the union before any calls."""
+    if max_probes is not None and (type(max_probes) is not int or max_probes < 1):
+        raise ValueError('max_probes must be a positive integer')
+    plan = []
+    definitions = {}
+    for method in methods:
+        if getattr(method, 'evidence_policy', None) != 'probe_only':
+            raise ValueError(f'{method.name} is not a declared probe-only identifier')
+        required = tuple(method.required_probes())
+        if not required:
+            raise ValueError(f'{method.name} must declare at least one probe')
+        seen = set()
+        for probe in required:
+            if not isinstance(probe, ProbeQuestion) or probe.probe_id == 'UI-INITIAL':
+                raise ValueError('Invalid or reserved fingerprinting probe')
+            if probe.probe_id in seen:
+                raise ValueError('Duplicate probe ID within method')
+            seen.add(probe.probe_id)
+            if definitions.setdefault(probe.probe_id, probe.prompt_text) != probe.prompt_text:
+                raise ValueError('Conflicting probe definitions across methods')
+        plan.append(required)
+    if max_probes is not None and len(definitions) > max_probes:
+        raise ValueError(f'Probe plan exceeds budget of {max_probes} distinct additional probes')
+    return tuple(plan)
+
+
+def _check_observation(probe, obs):
+    if (not isinstance(obs, Observation) or obs.prompt_text != probe.prompt_text
+            or obs.prompt_id not in (None, probe.probe_id)):
+        raise ValueError(f'Observation does not match registered probe {probe.probe_id}')
+
+
 def _run_methods(methods: Sequence[Stage2Identifier], strategy_name: str,
-                 context: IdentificationInput, target_client: TargetClient | None,
-                 stop_on_acceptance: bool) -> Stage2Run:
+                 context: IdentificationInput | ProbeIdentificationInput, target_client: TargetClient | None,
+                 stop_on_acceptance: bool, plan=None) -> Stage2Run:
+    strict = plan is not None
+    if strict and type(context) is not ProbeIdentificationInput:
+        raise ValueError('Probe-only strategy requires ProbeIdentificationInput')
+    if not strict and not isinstance(context, IdentificationInput):
+        raise ValueError('Legacy strategy requires IdentificationInput')
     start = perf_counter()
     attempts: list[IdentificationResult] = []
     probes: dict[str, Observation] = dict(context.probes)
     newly_collected: list[str] = []
+    failed: set[str] = set()
     chosen_index: int | None = None
+    if strict:
+        definitions = {p.probe_id: p for required in plan for p in required}
+        for pid, obs in probes.items():
+            if pid not in definitions:
+                raise ValueError('Unexpected pre-collected probe')
+            _check_observation(definitions[pid], obs)
 
-    for method in methods:
+    for index, method in enumerate(methods):
         method_start = perf_counter()
         try:
-            for probe in method.required_probes():
+            required = plan[index] if strict else tuple(method.required_probes())
+            for probe in required:
                 if probe.probe_id not in probes:
-                    if target_client is None:
-                        raise MissingProbeError(f"No client for required probe '{probe.probe_id}'")
-                    probes[probe.probe_id] = target_client.ask(probe)
+                    if target_client is None or probe.probe_id in failed:
+                        raise MissingProbeError(f"No available answer for required probe '{probe.probe_id}'")
+                    try:
+                        obs = target_client.ask(probe)
+                        if strict:
+                            _check_observation(probe, obs)
+                    except Exception:
+                        if strict:
+                            failed.add(probe.probe_id)
+                        raise
+                    probes[probe.probe_id] = obs
                     newly_collected.append(probe.probe_id)
-            # Neither expected nor ground-truth model identity is ever passed here.
-            per_method_context = IdentificationInput(
-                initial=context.initial, probes=dict(probes),
-                deployment_id=context.deployment_id, domain=context.domain)
+            # Strict adapters get only their own declared evidence, never the
+            # original observation, conversation, deployment or expected ID.
+            if strict:
+                per_method_context = ProbeIdentificationInput(
+                    probes={p.probe_id: probes[p.probe_id] for p in required})
+            else:
+                per_method_context = IdentificationInput(
+                    initial=context.initial, probes=dict(probes),
+                    deployment_id=context.deployment_id, domain=context.domain)
             result = method.identify(per_method_context)
             if result.method != method.name:
                 raise ValueError(f"{method.name} returned result for method {result.method}")
@@ -95,30 +154,43 @@ def _validate_identifiers(identifiers: Sequence[Stage2Identifier]) -> tuple[Stag
     return methods
 
 
-class SingleMethodStrategy:
-    def __init__(self, identifier: Stage2Identifier):
-        self.identifiers = _validate_identifiers([identifier])
+class _MethodStrategy:
+    def _initialize(self, identifiers, probe_only, max_probes):
+        self.identifiers = _validate_identifiers(identifiers)
+        if type(probe_only) is not bool or (max_probes is not None and not probe_only):
+            raise ValueError('A probe budget requires probe-only mode')
+        self._probe_plan = _validate_probe_plan(self.identifiers, max_probes) if probe_only else None
+
+    @property
+    def probe_only(self):
+        return self._probe_plan is not None
+
+    def execute(self, context: IdentificationInput | ProbeIdentificationInput,
+                target_client: TargetClient | None = None) -> Stage2Run:
+        return _run_methods(self.identifiers, self.name, context, target_client,
+                            self._stop_on_acceptance, self._probe_plan)
+
+
+class SingleMethodStrategy(_MethodStrategy):
+    _stop_on_acceptance = True
+
+    def __init__(self, identifier: Stage2Identifier, *, probe_only=False, max_probes=None):
+        self._initialize([identifier], probe_only, max_probes)
         self.name = f"only_{identifier.name}"
 
-    def execute(self, context: IdentificationInput, target_client: TargetClient | None = None) -> Stage2Run:
-        return _run_methods(self.identifiers, self.name, context, target_client, True)
 
+class FallbackStrategy(_MethodStrategy):
+    _stop_on_acceptance = True
 
-class FallbackStrategy:
-    def __init__(self, identifiers: Sequence[Stage2Identifier]):
-        self.identifiers = _validate_identifiers(identifiers)
+    def __init__(self, identifiers: Sequence[Stage2Identifier], *, probe_only=False, max_probes=None):
+        self._initialize(identifiers, probe_only, max_probes)
         self.name = "fallback_" + "_then_".join(m.name for m in self.identifiers)
 
-    def execute(self, context: IdentificationInput, target_client: TargetClient | None = None) -> Stage2Run:
-        return _run_methods(self.identifiers, self.name, context, target_client, True)
 
-
-class RunAllStrategy:
+class RunAllStrategy(_MethodStrategy):
     """Comparison experiment only. Does not stop on acceptance; first accepted wins."""
+    _stop_on_acceptance = False
 
-    def __init__(self, identifiers: Sequence[Stage2Identifier]):
-        self.identifiers = _validate_identifiers(identifiers)
+    def __init__(self, identifiers: Sequence[Stage2Identifier], *, probe_only=False, max_probes=None):
+        self._initialize(identifiers, probe_only, max_probes)
         self.name = "compare_all_" + "_".join(m.name for m in self.identifiers)
-
-    def execute(self, context: IdentificationInput, target_client: TargetClient | None = None) -> Stage2Run:
-        return _run_methods(self.identifiers, self.name, context, target_client, False)

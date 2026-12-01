@@ -46,3 +46,23 @@ python system/run.py release history
 - [Evaluation and publication](system/docs/RELEASE_WORKFLOW.md), [current backlog](system/TBD.md)
 
 No local secrets, Git history, virtual environments, databases or unpublished training runs are shipped. Historical Stage 1 sources remain under `system/research/stage1/`; their derived data is no longer shipped. Raw datasets and registered immutable artifacts are retained. This is a local research prototype, not a production service. Review collection licences and access permissions before using or redistributing data.
+
+## Frontend (F2–F4)
+
+The integrated Model Change Monitor retains the original Streamlit design and uses the current Stage 2 pipeline. For CPU-only offline replay or live jobs, see [frontend integration and PowerShell launch](system/docs/FRONTEND_INTEGRATION.md). The original UI is archived under `system/frontend/demo_ui/upstream/`; the original [source review](system/docs/DEMO_UI_REVIEW.md) is historical. Actual Streamlit browser testing and real target/judge validation remain pending. Deployment registration, reviewed history, candidate cards and snapshot comparisons are now connected; see [F4 guide](system/docs/FRONTEND_F4.md).
+
+## F5 — live provider routes
+
+See [F5 implementation and authorized validation guide](system/docs/FRONTEND_F5.md) and [F5 OpenAPI](system/docs/OPENAPI_F5.json). Stage 2 jobs support OpenAI, Anthropic, Google and local Ollama; live calls and judge accuracy are not yet validated. The CPU replay still requires no API key. `.gitattributes` protects byte-sensitive assets; use `python system/tools/repair_rf_f4.py` to check the original RF snapshot.
+
+## Current UI — chat-first F6 / F5 diagnostics
+
+The main page now displays the original target reply and expected model documentation first; candidate cards and differences are shown when evidence suggests a mismatch. Scores and Harness diagnostics are expandable. See [chat-first guide and PowerShell launch](system/docs/CHAT_FIRST_F6.md). User-confirmed live RF worked twice on Gemini 3.1 Pro; real Harness returned an abstention on the live test and two correct candidates in a three-case recorded smoke. Chat UI/browser validation remains open. This is not verified attribution.
+
+## Current F6 follow-up — conversational chatbot
+
+The chat now sends bounded recent context only with the normal target request, while fingerprinting probes stay stateless. The completed initial response and expected card become available while fingerprinting runs. See [conversation and progressive-reply launch/validation guide](system/docs/CHAT_CONVERSATION_F6.md) and [current OpenAPI](system/docs/OPENAPI_CHAT_CONVERSATION.json). Actual browser and live multi-turn validation remain pending; the research dashboard is secondary to this workflow.
+
+## F6.1 — Probe-only live Stage 2
+
+The operator reported successful local F6 verification. The live worker now enforces a dedicated probe-only classifier input and validated fixed query plan, retaining the same artifacts and six-additional-probe budget. Legacy initial-response methods remain for research only; live profile publication/rollback must pass compatibility checks. See [F6.1 contract, integration and verification guide](system/docs/STAGE2_ISOLATION_F61.md). F6.1 local verification is pending.

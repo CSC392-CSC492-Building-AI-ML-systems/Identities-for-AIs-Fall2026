@@ -1,0 +1,125 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "harness/v3",
+  "adapter": "harness",
+  "stage": 2,
+  "kind": "agentic_identifier",
+  "supported_models": [
+    "claude-haiku-4.5",
+    "claude-sonnet-5.5",
+    "gemini-3.8-flash",
+    "gemma3-4b",
+    "gpt-5.6-luna",
+    "gpt-5.6-terra",
+    "llama3.1-8b",
+    "llama3.2-3b",
+    "qwen3-8b",
+    "qwen3.5-9b"
+  ],
+  "required_files": [
+    {
+      "path": "agent/check_chatbot.py",
+      "sha256": "5b530ed3cc0c2f1120517aff9f47a8732327c7886ec65c79c00f092e0fa862fe"
+    },
+    {
+      "path": "agent/identify.py",
+      "sha256": "72499dad4946ecdb30830eb8eb237e8409d55234e7df128cd7365042cab43986"
+    },
+    {
+      "path": "agent/identify_api.py",
+      "sha256": "388bb802e730ff8e6a1ee0bd1b84d5817855b8828c42ee761ca1b1cc32633b29"
+    },
+    {
+      "path": "agent/probe_identify.py",
+      "sha256": "026efb02317e41f056db844cc2233a0b4ef38d847d459a39c5756aab445020e4"
+    },
+    {
+      "path": "collector/data/raw/claude-haiku-4.5/fingerprint_v0.jsonl",
+      "sha256": "f85ad65ca56d5922da84fd7d8c628dc67aae11d4ea4cc3bb7e85c1df0c0eb1f6"
+    },
+    {
+      "path": "collector/data/raw/claude-sonnet-5.5/fingerprint_v0.jsonl",
+      "sha256": "4731c0eb020a9c58ab9d070f2a9f3a23dbafebd0e7b1ec371d7a8dad33a3a21f"
+    },
+    {
+      "path": "collector/data/raw/gemini-3.8-flash/fingerprint_v0.jsonl",
+      "sha256": "1d55d46bad47763c9fd0fa0fceed91b6e9d36a96c4889e63b6f5d3b80b7edf36"
+    },
+    {
+      "path": "collector/data/raw/gemma3-4b/fingerprint_v0.jsonl",
+      "sha256": "d0834732ab399226bd7e319ee9488258eb190c95e08901415ad6a9596e8beca8"
+    },
+    {
+      "path": "collector/data/raw/gpt-5.6-luna/fingerprint_v0.jsonl",
+      "sha256": "9e72802e688a2600843ab02175a9ad26595c1330c3aceedc239230dcb405839e"
+    },
+    {
+      "path": "collector/data/raw/gpt-5.6-terra/fingerprint_v0.jsonl",
+      "sha256": "c1641548252dd0e72c4cfb69a2e031dc0d9fde40cf4bc7e2ad48822039bbcd8f"
+    },
+    {
+      "path": "collector/data/raw/llama3.1-8b/fingerprint_v0.jsonl",
+      "sha256": "97964e43487e474e507bdf25ab0076ac9d6441d1a2a98d36c9aca102085aee5d"
+    },
+    {
+      "path": "collector/data/raw/llama3.2-3b/fingerprint_v0.jsonl",
+      "sha256": "cb66cfef2d886640c15640941b3334ae33ead0a32c5a365141a20c53e31caf4e"
+    },
+    {
+      "path": "collector/data/raw/qwen3-8b/fingerprint_v0.jsonl",
+      "sha256": "2a5a3619e1a1b356826b3805852bc58e663a2efa76c747020ca8fcec8f66e118"
+    },
+    {
+      "path": "collector/data/raw/qwen3.5-9b/fingerprint_v0.jsonl",
+      "sha256": "68673ec9270724117314349006bd18767469ee18d343bf9683b5c5a23dc5fdf0"
+    },
+    {
+      "path": "collector/prompts/fingerprinting_prompts.yaml",
+      "sha256": "e6a5e7da934a9ae30f3b8cd261823026068f804129f2001326410d864aea3c14"
+    },
+    {
+      "path": "reference_report.json",
+      "sha256": "7f5d766ef6ea0c3c1d218add472db92ed455f5c56350e7e30075ff2488dd9b2a"
+    }
+  ],
+  "options": {
+    "reference_abi": "catalog_reference_v2",
+    "probe_ids": [
+      "LM-01",
+      "LM-05",
+      "LM-06",
+      "I1",
+      "I2",
+      "V1-15"
+    ],
+    "judge_provider": "google",
+    "judge_model": "gemini-3.8-flash",
+    "unseen_policy": "known_reference_rejection_v1",
+    "handoff_below": 0.7,
+    "timeout_seconds": 240,
+    "min_probes": 6,
+    "acceptance_policy": "review_only",
+    "reference_split": "sample_index in {0,1} only",
+    "worker_entry": "agent/identify_api.py"
+  },
+  "provenance": {
+    "source": "Pinned Harness v1, catalog-driven six-probe reference builder",
+    "source_artifact": "harness/v1",
+    "source_manifest_sha256": "ccffba9c2d32a3e1598121c0982f0fc061f579bf38ca29392c9f000e2aed6b6c",
+    "training_code_revision": "sha256:6dde9b3355e25b61d1d85659e26f18c6d9759322d653c07a88639fe14b2a4a40",
+    "runtime_dependencies": {
+      "python": "3.13.5",
+      "PyYAML": "6.0.3"
+    },
+    "training_dataset_id": "collector_raw/retrain-2026-12-01-known",
+    "split_id": "six_probe_persona_v1",
+    "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+    "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef",
+    "eligibility_policy": "include_blank_without_error_v2",
+    "reference_build_sha256": "f0cb2103022aa44f8884b4d1c88ff2d9dddd0794a1eea8c7f09231c3413cc706",
+    "test_used": false,
+    "judge_validated": false,
+    "training_run_id": "8c0ed427a9a9425db84ed04f3baf814c",
+    "onboarding_status": "candidate_metadata_checked_runtime_pending"
+  }
+}

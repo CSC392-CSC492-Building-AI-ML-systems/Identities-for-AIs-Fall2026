@@ -11,3 +11,6 @@ scikit-learn==1.8.0
 
 # Lightweight checkpoint inspection in artifact tests; no model download.
 safetensors>=0.4
+
+# Catalog-reference Harness judge transport.
+httpx>=0.27,<1

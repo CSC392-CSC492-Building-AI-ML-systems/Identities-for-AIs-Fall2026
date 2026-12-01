@@ -35,6 +35,7 @@ FEATURE_ABI = 'fingerprint_rf_52_v1'
 
 class RandomForestIdentifier:
     name = 'random_forest'
+    evidence_policy = 'legacy_initial'
 
     def __init__(self, manifest: ArtifactManifest, *, predictor: ScoreFunction | None = None):
         if manifest.adapter != 'random_forest' or manifest.stage != 2:

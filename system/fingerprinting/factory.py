@@ -140,7 +140,8 @@ class PipelineFactory:
         _verify_stage1(stage1, selection.adapter)
         return stage1
 
-    def build_stage2(self, config: PipelineConfig) -> Stage2Strategy:
+    def build_stage2(self, config: PipelineConfig, *, probe_only: bool = False,
+                     max_probes: int | None = None) -> Stage2Strategy:
         """Build only selected Stage 2 methods for independent evaluation.
 
         Stage 1 does not need to load or be ready for this operation. Real
@@ -173,13 +174,15 @@ class PipelineFactory:
                 raise FactoryError(f'Failed to initialize Stage 2 {choice.artifact_id}: {exc}') from exc
             _verify_stage2(instance, choice.adapter)
             identifiers.append(instance)
+        options = {'probe_only': probe_only, 'max_probes': max_probes}
         if config.stage2.mode == 'single':
-            return SingleMethodStrategy(identifiers[0])
+            return SingleMethodStrategy(identifiers[0], **options)
         if config.stage2.mode == 'fallback':
-            return FallbackStrategy(identifiers)
-        return RunAllStrategy(identifiers)
+            return FallbackStrategy(identifiers, **options)
+        return RunAllStrategy(identifiers, **options)
 
-    def build(self, config: PipelineConfig) -> FingerprintPipeline:
+    def build(self, config: PipelineConfig, *, probe_only: bool = False,
+              max_probes: int | None = None) -> FingerprintPipeline:
         """Build Stage 2 by default; construct Stage 1 only when enabled.
 
         The optional Stage 1 may be loaded later with pipeline.run(...,
@@ -206,7 +209,7 @@ class PipelineFactory:
         # When active, Stage 1 is built first to preserve the previous
         # construction order; when inactive it remains an on-demand dependency.
         stage1 = self.build_stage1(config) if config.stage1.enabled else None
-        stage2 = self.build_stage2(config)
+        stage2 = self.build_stage2(config, probe_only=probe_only, max_probes=max_probes)
         ids = {'stage1': config.stage1.artifact_id, **{
             choice.adapter: choice.artifact_id for choice in config.stage2.methods}}
         hashes = {artifact_id: self.registry.get(artifact_id).manifest_sha256

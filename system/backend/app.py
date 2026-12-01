@@ -49,7 +49,7 @@ def create_app(gateway: MockAnalysisGateway | None = None,
     app = FastAPI(
         title="LLM Fingerprinting Backend — Stage 2 Local Prototype",
         description="Authenticated encrypted live jobs and mock jobs; explicit review-only Stage 2 mode.",
-        version="0.7.0",
+        version="0.8.0",
     )
     app.state.analysis_gateway = gateway if gateway is not None else make_mock_gateway()
     # Mock jobs contain NO API keys. Their worker is a separate process sharing
@@ -104,6 +104,7 @@ def create_app(gateway: MockAnalysisGateway | None = None,
     def capabilities(request: Request) -> CapabilitiesResponse:
         return CapabilitiesResponse(
             live_jobs_available=request.app.state.live_jobs_configured,
+            live_target_providers=(["openai", "anthropic", "google", "ollama"] if request.app.state.live_jobs_configured else ["openai"] if request.app.state.enable_legacy_sync_live else []),
             accepts_api_keys=(request.app.state.live_jobs_configured or
                               request.app.state.enable_legacy_sync_live),
             live_provider_available=(request.app.state.live_jobs_configured or
@@ -235,14 +236,24 @@ def create_app(gateway: MockAnalysisGateway | None = None,
                     'card_snapshot_sha256': previous['card_snapshot_sha256'],
                     'confirmation_source': previous['confirmation_source'],
                 }
+        chat_context = None
+        if payload.include_chat_turn:
+            mid = baseline['model_id'] if baseline else payload.expected_model_id
+            if not mid or not request.app.state.catalog.has(mid):
+                raise HTTPException(status_code=422, detail='Choose a catalog expected model or a deployment with a reviewed baseline')
+            from .chat_results import safe_card
+            card = previous['card_snapshot'] if baseline else safe_card(request.app.state.repository_cards, mid)
+            chat_context = {'expected_model_id': mid, 'expected_card': card,
+                            'expected_source': 'reviewed_baseline' if baseline else 'user_expectation'}
         job_id = str(uuid4())
         vault = request.app.state.secret_vault
         try:
-            vault.put(job_id, user, payload.api_key.get_secret_value())
+            vault.put(job_id, user, "local-ollama-no-key" if payload.provider == "ollama" else payload.api_key.get_secret_value())
             job = request.app.state.live_job_store.enqueue(
                 user, payload.prompt_text, target_model, job_id=job_id,
                 deployment_id=deployment_id, baseline=baseline,
-                mode=payload.mode, allow_live_judge=payload.allow_live_judge)
+                mode=payload.mode, allow_live_judge=payload.allow_live_judge, provider=payload.provider,
+                chat_context=chat_context, conversation_history=[t.model_dump() for t in payload.conversation_history])
         except Exception:
             vault.delete(job_id)
             raise HTTPException(status_code=500, detail='Could not create analysis job') from None

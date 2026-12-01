@@ -55,17 +55,26 @@ def summarize_stage2_result(report, baseline, catalog, judge):
             if method == 'harness' and judge == 'mock' and a.outcome != 'error':
                 row['status'] = 'mock_judge'
             elif a.outcome != 'error':
-                if a.candidate_model_id is not None and catalog.has(a.candidate_model_id):
+                if a.diagnostics.get('unseen') is True and a.candidate_model_id is None:
+                    row['status'] = 'unseen'
+                    if a.score_type in score_types and isinstance(a.score, (int,float)) and not isinstance(a.score,bool) and math.isfinite(a.score) and 0<=a.score<=1:
+                        row['score'], row['score_type'] = a.score, a.score_type
+                elif a.candidate_model_id is not None and catalog.has(a.candidate_model_id):
                     row['status'] = 'candidate'
                     row['candidate_model_id'] = a.candidate_model_id
                     if (a.score_type in score_types and isinstance(a.score, (int, float))
                             and not isinstance(a.score, bool) and math.isfinite(a.score) and 0 <= a.score <= 1):
                         row['score'], row['score_type'] = a.score, a.score_type
+            if method=='harness' and judge!='mock':
+                from ..fingerprinting.adapters.harness_diagnostics import public_diagnostics
+                row['diagnostics']=public_diagnostics({'outcome':a.outcome,'reason':a.reason,'diagnostics':a.diagnostics},catalog.model_ids)
         elif artifact is not None:
             row['status'] = 'error'
         rows.append(row)
     ids = [r['candidate_model_id'] for r in rows if r['status'] == 'candidate']
     view['method_candidates'] = rows
-    view['candidate_agreement'] = ('none' if not ids else 'single_candidate' if len(ids) == 1
+    unseen_count = sum(r['status']=='unseen' for r in rows)
+    view['candidate_agreement'] = ('disagree' if unseen_count and ids else
+                                  'agree' if unseen_count > 1 else 'none' if not ids else 'single_candidate' if len(ids) == 1
                                   else 'agree' if len(set(ids)) == 1 else 'disagree')
     return view

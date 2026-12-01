@@ -47,7 +47,7 @@ class SqliteLiveJobStore(SqliteJobStore):
             columns = {r['name'] for r in con.execute('PRAGMA table_info(fingerprint_live_jobs)')}
             for name, sql_type in (
                 ('deployment_id', 'TEXT'), ('baseline_id', 'TEXT'),
-                ('baseline_revision', 'INTEGER'), ('mode', "TEXT NOT NULL DEFAULT 'live_target_mock_judge'")):
+                ('baseline_revision', 'INTEGER'), ('partial_ciphertext', 'TEXT'), ('mode', "TEXT NOT NULL DEFAULT 'live_target_mock_judge'")):
                 if name not in columns:
                     con.execute(f'ALTER TABLE fingerprint_live_jobs ADD COLUMN {name} {sql_type}')
             con.execute('CREATE INDEX IF NOT EXISTS idx_live_jobs_deployment_owner '
@@ -57,7 +57,8 @@ class SqliteLiveJobStore(SqliteJobStore):
 
     def enqueue(self, owner_id: str, prompt: str, target_model: str, *, job_id: str,
                 deployment_id: str | None = None, baseline: dict[str, Any] | None = None,
-                mode: str = "live_target_mock_judge", allow_live_judge: bool = False) -> dict[str, Any]:
+                mode: str = "live_target_mock_judge", allow_live_judge: bool = False, provider: str = "openai",
+                chat_context: dict[str, Any] | None = None, conversation_history: list | None = None) -> dict[str, Any]:
         if mode not in ("live_target_mock_judge", "live_stage2_review") or (allow_live_judge and mode != "live_stage2_review"):
             raise ValueError("Invalid live job mode")
         now = utcnow()
@@ -65,7 +66,8 @@ class SqliteLiveJobStore(SqliteJobStore):
         # Pin the already-owner-validated baseline to this run, not the latest
         # mutable deployment state at worker execution time.
         ciphertext = self.crypto.seal({'prompt_text': prompt, 'target_model': target_model,
-                                       'deployment_id': deployment_id, 'baseline': baseline, 'allow_live_judge': allow_live_judge})
+                                       'deployment_id': deployment_id, 'baseline': baseline, 'allow_live_judge': allow_live_judge, 'provider': provider,
+                                       'chat_context': chat_context, 'conversation_history': conversation_history or []})
         with self._connect() as con:
             con.execute('''INSERT INTO fingerprint_live_jobs
                (job_id,owner_id,status,created_at,updated_at,expires_at,request_ciphertext,
@@ -92,6 +94,7 @@ class SqliteLiveJobStore(SqliteJobStore):
             'attempt_count':row['attempt_count'], 'error_code':row['error_code'],
             'deployment_id':row['deployment_id'], 'baseline_revision':row['baseline_revision'],
             'result': self.crypto.open(row['result_ciphertext']) if row['result_ciphertext'] else None,
+            'partial_chat_turn': self.crypto.open(row['partial_ciphertext']) if row['partial_ciphertext'] else None,
         }
 
     def list_for_deployment(self, owner_id: str, deployment_id: str) -> list[dict[str, Any]]:
@@ -163,6 +166,16 @@ class SqliteLiveJobStore(SqliteJobStore):
                 con.rollback()
                 raise
 
+    def publish_initial(self, job_id: str, worker_id: str, turn: dict) -> None:
+        """Owner-scoped encrypted reply, visible during analysis and retained on failure."""
+        with self._connect() as con:
+            changed = con.execute("""UPDATE fingerprint_live_jobs SET partial_ciphertext=?,updated_at=?
+                WHERE job_id=? AND worker_id=? AND status='running' AND partial_ciphertext IS NULL""",
+                (self.crypto.seal(turn),utcnow(),job_id,worker_id)).rowcount
+            if changed != 1:
+                raise JobStateError('Initial reply already published or job not owned by worker')
+            con.commit()
+
     def finish(self, job_id: str, worker_id: str, *, result: dict | None=None,
                error_code: str | None=None) -> None:
         if (result is None)==(error_code is None):
@@ -174,9 +187,10 @@ class SqliteLiveJobStore(SqliteJobStore):
         now=utcnow()
         with self._connect() as con:
             changed=con.execute('''UPDATE fingerprint_live_jobs SET status=?,result_ciphertext=?,
+              partial_ciphertext=CASE WHEN ?='completed' THEN NULL ELSE partial_ciphertext END,
               error_code=?,request_ciphertext=NULL,updated_at=?,finished_at=?
               WHERE job_id=? AND worker_id=? AND status='running' ''',
-              (status,encrypted,error_code,now,now,job_id,worker_id)).rowcount
+              (status,encrypted,status,error_code,now,now,job_id,worker_id)).rowcount
             if changed!=1:
                 con.rollback()
                 raise JobStateError('Live job not owned by this worker')

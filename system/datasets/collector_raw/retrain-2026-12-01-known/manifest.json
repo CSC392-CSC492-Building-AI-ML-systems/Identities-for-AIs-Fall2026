@@ -1,0 +1,219 @@
+{
+  "catalog_sha256": "c6606fbeb727a121800baacca5c7224c68940a589860d870472ace87138d6df4",
+  "dataset_id": "collector_raw/retrain-2026-12-01-known",
+  "eligibility_policy": "include_blank_without_error_v2",
+  "files": [
+    {
+      "blank_without_error": 24,
+      "bytes": 2431693,
+      "family_id": "claude",
+      "model_id": "claude-haiku-4.5",
+      "nonempty_without_error": 744,
+      "path": "raw/claude-haiku-4.5/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 8,
+      "records": 776,
+      "sha256": "4558debd1f0e346882fd5fb5c9561a9d0630ddc6c47c5052c36ab8f9d45481a2"
+    },
+    {
+      "blank_without_error": 57,
+      "bytes": 1654482,
+      "family_id": "claude",
+      "model_id": "claude-sonnet-5.5",
+      "nonempty_without_error": 711,
+      "path": "raw/claude-sonnet-5.5/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "4681475963fe22da273c9deaac14ef06e213bdd8225fee9c6341063515620585"
+    },
+    {
+      "blank_without_error": 10,
+      "bytes": 1088301,
+      "family_id": "gemini",
+      "model_id": "gemini-3.8-flash",
+      "nonempty_without_error": 744,
+      "path": "raw/gemini-3.8-flash/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 75,
+      "records": 829,
+      "sha256": "fb178ebaa79945a4e8db7445bb1e387c91866dbd23b6ec63b0d604564435a48b"
+    },
+    {
+      "blank_without_error": 24,
+      "bytes": 3104297,
+      "family_id": "gemma",
+      "model_id": "gemma3-4b",
+      "nonempty_without_error": 744,
+      "path": "raw/gemma3-4b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "3b2123ecea40b3a768997a1988ed634bfa4bfd4db6fa1f0575f566aa201448da"
+    },
+    {
+      "blank_without_error": 24,
+      "bytes": 2312446,
+      "family_id": "gpt",
+      "model_id": "gpt-5.6-luna",
+      "nonempty_without_error": 744,
+      "path": "raw/gpt-5.6-luna/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "2f64875c22fa2b8996749bcb9486b5e238f892f34527336822004a4342cbc2dd"
+    },
+    {
+      "blank_without_error": 24,
+      "bytes": 2191661,
+      "family_id": "gpt",
+      "model_id": "gpt-5.6-terra",
+      "nonempty_without_error": 744,
+      "path": "raw/gpt-5.6-terra/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "3775552bec91a0e3bbef58532fc7b3cddb67f05328e9114fb29f3e2b28858da5"
+    },
+    {
+      "blank_without_error": 24,
+      "bytes": 2114907,
+      "family_id": "llama",
+      "model_id": "llama3.1-8b",
+      "nonempty_without_error": 744,
+      "path": "raw/llama3.1-8b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "98f7cbce0c3923576f731d67245fc12b6b8617611859eb249e2c0f2029040afc"
+    },
+    {
+      "blank_without_error": 24,
+      "bytes": 2172630,
+      "family_id": "llama",
+      "model_id": "llama3.2-3b",
+      "nonempty_without_error": 744,
+      "path": "raw/llama3.2-3b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "07d979dcba046f67cdd7490de87e1d5285e5a9de4e53b49c597e835be7368182"
+    },
+    {
+      "blank_without_error": 50,
+      "bytes": 3649644,
+      "family_id": "qwen",
+      "model_id": "qwen3-8b",
+      "nonempty_without_error": 718,
+      "path": "raw/qwen3-8b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "0556f90f09c69f4239782e956c36c25b9635f3c9757d1b816f0ee698a7300308"
+    },
+    {
+      "blank_without_error": 631,
+      "bytes": 4335312,
+      "family_id": "qwen",
+      "model_id": "qwen3.5-9b",
+      "nonempty_without_error": 137,
+      "path": "raw/qwen3.5-9b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 768,
+      "sha256": "1fb2fb490733b03e89e0b9a35106bb3cfcdb2ad1c443d49ac827cf3987bd44b8"
+    }
+  ],
+  "license_review": "pending",
+  "privacy_review": "pending",
+  "schema_version": "1.0",
+  "source_archive_sha256": null,
+  "source_note": "User supplied fingerprint_retrain.zip; byte-preserved known model subset. Unseen identities excluded from fitting and query selection.",
+  "status": "raw_unreviewed",
+  "summary": {
+    "blank_with_reasoning": 633,
+    "blank_without_error": 892,
+    "by_model": {
+      "claude-haiku-4.5": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744,
+        "recorded_error": 8
+      },
+      "claude-sonnet-5.5": {
+        "blank_response": 57,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 711
+      },
+      "gemini-3.8-flash": {
+        "blank_response": 10,
+        "eligible": 754,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744,
+        "recorded_error": 75
+      },
+      "gemma3-4b": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744
+      },
+      "gpt-5.6-luna": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744
+      },
+      "gpt-5.6-terra": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744
+      },
+      "llama3.1-8b": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744
+      },
+      "llama3.2-3b": {
+        "blank_response": 24,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 744
+      },
+      "qwen3-8b": {
+        "blank_response": 50,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 718
+      },
+      "qwen3.5-9b": {
+        "blank_response": 631,
+        "eligible": 768,
+        "eligible_prompt_ids": 32,
+        "nonempty_without_error": 137
+      }
+    },
+    "by_prompt_set": {
+      "fingerprint_v0": {
+        "blank_response": 892,
+        "eligible": 7666,
+        "nonempty_without_error": 6774,
+        "recorded_error": 83
+      }
+    },
+    "distinct_prompt_ids": 32,
+    "duplicate_record_ids": 0,
+    "eligible": 7666,
+    "family_count": 6,
+    "model_count": 10,
+    "nonempty_reasoning": 1488,
+    "recorded_errors": 83,
+    "records": 7749,
+    "refused": 540,
+    "repeated_exact_responses_same_model_prompt_persona": 717
+  }
+}

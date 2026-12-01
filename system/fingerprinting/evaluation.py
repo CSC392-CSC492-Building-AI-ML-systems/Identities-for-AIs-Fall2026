@@ -10,7 +10,7 @@ from typing import Any, Callable, Sequence
 
 from .interfaces import Stage1Strategy, Stage2Strategy, TargetClient
 from .pipeline import FingerprintPipeline
-from .schemas import EvaluationCase, IdentificationInput, Observation
+from .schemas import EvaluationCase, IdentificationInput, ProbeIdentificationInput, Observation
 from .strategies import ReplayTargetClient
 
 
@@ -84,10 +84,10 @@ class EvaluationRunner:
                client_factory: Callable[[dict[str, Observation]], TargetClient] | None = None) -> EvaluationReport:
         rows = []
         for case in cases:
-            run = strategy.execute(
-                IdentificationInput(initial=case.request.initial,
-                                    deployment_id=case.request.deployment_id, domain=case.request.domain),
-                _client(case.replay_probes, client_factory))
+            context = (ProbeIdentificationInput() if getattr(strategy, 'probe_only', False)
+                       else IdentificationInput(initial=case.request.initial,
+                               deployment_id=case.request.deployment_id, domain=case.request.domain))
+            run = strategy.execute(context, _client(case.replay_probes, client_factory))
             rows.append({
                 "case_id": case.case_id, "actual_model": case.actual_model_id,
                 "accepted_model": run.accepted_model_id,
@@ -103,7 +103,7 @@ class EvaluationRunner:
                               "diagnostics": {k: v for k, v in a.diagnostics.items()
                                               if k in ("artifact_id", "acceptance_policy",
                                                        "missing_backend", "known_prompt_id",
-                                                       "mock_judge", "exception_type")}} for a in run.attempts]
+                                                       "mock_judge", "exception_type", "public_harness")}} for a in run.attempts]
             })
         accepted = [r for r in rows if r["accepted_model"] is not None]
         methods: dict[str, dict[str, Any]] = {}

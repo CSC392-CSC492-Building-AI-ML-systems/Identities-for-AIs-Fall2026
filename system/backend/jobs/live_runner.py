@@ -7,6 +7,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from ..providers.openai import ProviderRequestError
+from ..providers.diagnostics import safe_code
 from ..ui_results import summarize_unvalidated_live_result, summarize_stage2_result
 from ..schemas import LiveOpenAIAnalyzeResponse
 from ..security.crypto import FileSecretVault
@@ -43,13 +44,30 @@ class LiveJobWorker:
                 gateway=self.live_judge_gateway
             key=self.vault.read(job_id,owner_id)
             try:
+                provider = request.get('provider', 'openai')
+                extra = {'provider': provider} if provider != 'openai' and self.mode == 'live_stage2_review' else {}
+                context=request.get('chat_context')
+                if context is not None and self.mode == 'live_stage2_review':
+                    from ..chat_results import build_chat_turn
+                    from types import SimpleNamespace
+                    def publish(reply):
+                        turn=build_chat_turn(SimpleNamespace(initial_reply=reply), {'method_candidates':[]},
+                            request['prompt_text'],context,gateway.workflow.catalog,None)
+                        self.store.publish_initial(job_id,self.worker_id,turn)
+                    extra.update(on_initial=publish, conversation_history=request.get('conversation_history',[]))
                 report=gateway.analyze(
-                    request['prompt_text'],api_key=key,target_model=request['target_model'],use_stage1=False)
+                    request['prompt_text'],api_key=key,target_model=request['target_model'],use_stage1=False, **extra)
             finally:
                 key=None
             fingerprint=report.fingerprint
             if self.mode == 'live_stage2_review':
                 view=summarize_stage2_result(report,request.get('baseline'),gateway.workflow.catalog,gateway.judge)
+                view['evidence']['target_provider'] = provider
+                if request.get('chat_context') is not None:
+                    from ..chat_results import build_chat_turn
+                    from ..cards_repository import RepositoryCards
+                    view['chat_turn'] = build_chat_turn(report, view, request['prompt_text'],
+                        request['chat_context'], gateway.workflow.catalog, RepositoryCards())
                 # Never expose arbitrary exception messages or judge-authored text.
                 # No accepted identity is returned even if an adapter regresses.
                 status='error' if fingerprint.final.status == 'error' else 'needs_review'
@@ -72,7 +90,8 @@ class LiveJobWorker:
                 ui_result=summarize_unvalidated_live_result(request.get('baseline')),
             ).model_dump(mode='json')
             self.store.finish(job_id,self.worker_id,result=result)
-        except ProviderRequestError:
+        except ProviderRequestError as exc:
+            print(f'Job {job_id}: target error category={safe_code(exc)}', flush=True)
             self.store.finish(job_id,self.worker_id,error_code='PROVIDER_ERROR')
         except (FileNotFoundError,ValueError):
             self.store.finish(job_id,self.worker_id,error_code='CREDENTIAL_UNAVAILABLE')

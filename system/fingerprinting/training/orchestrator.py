@@ -87,6 +87,7 @@ def plan(root: Path, config: dict, trainers: Mapping[str, TrainingStrategy], met
         # Reject non-JSON/nonfinite values from programmatic callers.
         json.dumps(spec['parameters'],allow_nan=False)
     info=d.inspect_snapshot(root,dataset_id,split_id)
+    require(info.get('usage') != 'evaluation_only', 'Evaluation-only dataset cannot be used for training')
     require(info['partitions']['train']['records']>0 and info['partitions']['validation']['records']>0,'Training and validation must be nonempty')
     results={}
     for name in METHODS:

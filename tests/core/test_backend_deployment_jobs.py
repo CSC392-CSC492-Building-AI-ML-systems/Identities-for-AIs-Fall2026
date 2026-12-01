@@ -5,6 +5,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 from cryptography.fernet import Fernet
@@ -146,7 +147,7 @@ class DeploymentJobTests(unittest.TestCase):
         self.assertNotIn(KEY, r.text)
         self.assertEqual(self.client.get(f'/api/v1/deployments/{deployment}/jobs',
                                          headers=self.headers(B)).status_code,404)
-        with sqlite3.connect(self.path) as con:
+        with closing(sqlite3.connect(self.path)) as con:
             self.assertEqual(con.execute('SELECT count(*) FROM fingerprint_live_jobs').fetchone()[0], 0)
         self.assertFalse(list((Path(self.tmp.name)/'vault').glob('*.secret')))
 
@@ -155,7 +156,7 @@ class DeploymentJobTests(unittest.TestCase):
         r = self.submit(deployment_id=deployment, target_model='different-alias')
         self.assertEqual(r.status_code,409)
         self.assertEqual(len(FakeTarget.sent),0)
-        with sqlite3.connect(self.path) as con:
+        with closing(sqlite3.connect(self.path)) as con:
             self.assertEqual(con.execute('SELECT count(*) FROM fingerprint_live_jobs').fetchone()[0], 0)
 
     def test_unlinked_jobs_keep_old_behavior(self):
@@ -193,7 +194,7 @@ class DeploymentJobTests(unittest.TestCase):
 
     def test_additive_migration_of_old_live_jobs(self):
         # Simulates an M4 row/table before the new columns were introduced.
-        with sqlite3.connect(self.path) as con:
+        with closing(sqlite3.connect(self.path)) as con:
             # Re-create an old version of the table without M6 columns.
             con.execute('ALTER TABLE fingerprint_live_jobs RENAME TO old_live_jobs')
             con.execute('''CREATE TABLE fingerprint_live_jobs (
@@ -211,7 +212,7 @@ class DeploymentJobTests(unittest.TestCase):
                  '2026-11-25T00:00:00+00:00','2100-01-01T00:00:00+00:00',old_payload))
             con.commit()
         migrated = SqliteLiveJobStore(self.crypto,self.path)
-        with sqlite3.connect(self.path) as con:
+        with closing(sqlite3.connect(self.path)) as con:
             names={row[1] for row in con.execute('PRAGMA table_info(fingerprint_live_jobs)')}
         self.assertTrue({'deployment_id','baseline_revision','baseline_id'} <= names)
         existing = migrated.get_for_owner('pre-m6-job','alice')

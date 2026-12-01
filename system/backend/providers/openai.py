@@ -60,18 +60,29 @@ class OpenAIResponsesProvider:
             self._client.close()
 
     def send_prompt(self, prompt_text: str) -> str:
+        text = self.send_completed(prompt_text, allow_refusal=False)
+        if not text.strip():
+            raise ProviderRequestError("provider_empty_response", status_code=502, message="The target AI provider returned no usable text")
+        return text.strip()
+
+    def send_completed(self, prompt_text: str, *, allow_refusal: bool = True, history=()) -> str:
         if not isinstance(prompt_text, str) or not prompt_text.strip():
             raise ValueError('A nonempty prompt is required')
+        input_value = prompt_text
+        if history:
+            input_value = [message for pair in history for message in (
+                {'role':'user','content':pair['prompt']}, {'role':'assistant','content':pair['reply']})]
+            input_value.append({'role':'user','content':prompt_text})
         try:
             response = self._client.post(
-                API_URL,
+                API_URL, follow_redirects=False,
                 headers={
                     'Authorization': f'Bearer {self._api_key}',
                     'Content-Type': 'application/json',
                 },
                 json={
                     'model': self.target_model,
-                    'input': prompt_text,
+                    'input': input_value,
                     'max_output_tokens': self.max_output_tokens,
                     'store': False,
                 },
@@ -123,16 +134,30 @@ class OpenAIResponsesProvider:
                 message='The target AI provider did not complete a usable response',
             )
         parts: list[str] = []
-        for item in data.get('output', []):
-            if isinstance(item, dict) and item.get('type') == 'message':
-                for content in item.get('content', []):
-                    if (isinstance(content, dict) and content.get('type') == 'output_text'
-                            and isinstance(content.get('text'), str)):
-                        parts.append(content['text'])
-        text = '\n'.join(parts).strip()
-        if not text:
-            raise ProviderRequestError(
-                'provider_empty_response', status_code=502,
-                message='The target AI provider returned no usable text',
-            )
-        return text
+        output = data.get('output')
+        if isinstance(output, list):
+            for item in output:
+                if not isinstance(item, dict):
+                    break
+                if item.get('type') == 'reasoning':
+                    continue
+                if item.get('type') != 'message' or item.get('status', 'completed') != 'completed':
+                    break
+                content = item.get('content')
+                if not isinstance(content, list) or not content:
+                    break
+                for block in content:
+                    if isinstance(block, dict) and block.get('type') == 'output_text' and isinstance(block.get('text'), str):
+                        parts.append(block['text'])
+                    elif allow_refusal and isinstance(block, dict) and block.get('type') == 'refusal' and isinstance(block.get('refusal'), str) and block['refusal'].strip():
+                        parts.append(block['refusal'])
+                    else:
+                        break
+                else:
+                    continue
+                break
+            else:
+                if parts:
+                    return '\n'.join(parts)
+        raise ProviderRequestError('provider_empty_response', status_code=502,
+                                   message='The target AI provider returned no explicit completed text')

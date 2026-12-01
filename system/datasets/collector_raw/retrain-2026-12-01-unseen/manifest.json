@@ -1,0 +1,138 @@
+{
+  "catalog_sha256": "c6606fbeb727a121800baacca5c7224c68940a589860d870472ace87138d6df4",
+  "dataset_id": "collector_raw/retrain-2026-12-01-unseen",
+  "eligibility_policy": "include_blank_without_error_v2",
+  "files": [
+    {
+      "blank_without_error": 0,
+      "bytes": 170929,
+      "family_id": "claude",
+      "model_id": "claude-haiku-5.5",
+      "nonempty_without_error": 144,
+      "path": "raw/claude-haiku-5.5/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "e5c21bdbb6d8d43c08ce0e20630e8e7d84a961b0419fd9b633e13159ac4dd020"
+    },
+    {
+      "blank_without_error": 0,
+      "bytes": 297005,
+      "family_id": "gemma",
+      "model_id": "gemma3-1b",
+      "nonempty_without_error": 144,
+      "path": "raw/gemma3-1b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "0a283fcc9b9dc6f9a3f2d96b6471c86b30c77dfd95773063a0189b33bce3cdd6"
+    },
+    {
+      "blank_without_error": 0,
+      "bytes": 158867,
+      "family_id": "gpt",
+      "model_id": "gpt-6-luna",
+      "nonempty_without_error": 144,
+      "path": "raw/gpt-6-luna/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "b41b8b2a6b5b8ad7eeb021c9619dd7d3f9a95712a271baf80a9486582ec34596"
+    },
+    {
+      "blank_without_error": 0,
+      "bytes": 157586,
+      "family_id": "gpt",
+      "model_id": "gpt-6.1-terra",
+      "nonempty_without_error": 144,
+      "path": "raw/gpt-6.1-terra/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "e64c02d97ae75997c728d23f5a642972ff574f04c4c7945306353e4773af496f"
+    },
+    {
+      "blank_without_error": 0,
+      "bytes": 241008,
+      "family_id": "llama",
+      "model_id": "llama3.2-1b",
+      "nonempty_without_error": 144,
+      "path": "raw/llama3.2-1b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "839def306f1939e907bd0be1f03591bcff34ddfb7f1f48917e6729e7b38ce9fc"
+    },
+    {
+      "blank_without_error": 0,
+      "bytes": 245280,
+      "family_id": "qwen",
+      "model_id": "qwen2.5-3b",
+      "nonempty_without_error": 144,
+      "path": "raw/qwen2.5-3b/fingerprint_v0.jsonl",
+      "prompt_set_version": "fingerprint_v0",
+      "recorded_errors": 0,
+      "records": 144,
+      "sha256": "7330a22d65e38a3af0b39ca2881f6261443055728d6d1d7ba3108a30b0c2c07f"
+    }
+  ],
+  "license_review": "pending",
+  "privacy_review": "pending",
+  "schema_version": "1.0",
+  "source_archive_sha256": null,
+  "source_note": "User supplied fingerprint_retrain.zip; byte-preserved unseen model subset. Unseen identities excluded from fitting and query selection.",
+  "status": "raw_unreviewed",
+  "summary": {
+    "blank_with_reasoning": 0,
+    "blank_without_error": 0,
+    "by_model": {
+      "claude-haiku-5.5": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      },
+      "gemma3-1b": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      },
+      "gpt-6-luna": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      },
+      "gpt-6.1-terra": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      },
+      "llama3.2-1b": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      },
+      "qwen2.5-3b": {
+        "eligible": 144,
+        "eligible_prompt_ids": 6,
+        "nonempty_without_error": 144
+      }
+    },
+    "by_prompt_set": {
+      "fingerprint_v0": {
+        "eligible": 864,
+        "nonempty_without_error": 864
+      }
+    },
+    "distinct_prompt_ids": 6,
+    "duplicate_record_ids": 0,
+    "eligible": 864,
+    "family_count": 5,
+    "model_count": 6,
+    "nonempty_reasoning": 0,
+    "recorded_errors": 0,
+    "records": 864,
+    "refused": 16,
+    "repeated_exact_responses_same_model_prompt_persona": 79
+  },
+  "usage": "evaluation_only"
+}

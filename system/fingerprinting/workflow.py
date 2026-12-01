@@ -54,9 +54,13 @@ class PromptAnalysisReport:
     card_comparison_status: str
     card_changes: list[dict[str, Any]] = field(default_factory=list)
     schema_version: str = '1.0'
+    # In-memory only unless the caller explicitly opts into chat result retention.
+    initial_reply: str | None = field(default=None, repr=False)
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        data.pop('initial_reply', None)
+        return data
 
 
 class _TrackedTargetClient:
@@ -100,7 +104,7 @@ class PromptAnalysisService:
     def analyze(self, prompt_text: str, target_client: TargetClient, *,
                 request_id: str, deployment_id: str | None = None,
                 baseline: BaselineSnapshot | None = None,
-                domain: str | None = None, use_stage1: bool = False) -> PromptAnalysisReport:
+                domain: str | None = None, use_stage1: bool = False, on_initial=None) -> PromptAnalysisReport:
         if not isinstance(prompt_text, str) or not prompt_text.strip():
             raise ValueError('A nonempty user prompt is required')
         if type(use_stage1) is not bool:
@@ -114,6 +118,8 @@ class PromptAnalysisService:
         # Validate BEFORE the provider API call so invalid inputs do not cost money.
         client = _TrackedTargetClient(target_client)
         initial = client.ask(ProbeQuestion(INITIAL_PROBE_ID, prompt_text))
+        if on_initial is not None:
+            on_initial(initial.response_text)
         request = FingerprintRequest(
             request_id=request_id, initial=initial,
             expected_model_id=expected, expected_family_id=family,
@@ -155,4 +161,5 @@ class PromptAnalysisService:
             model_card_status=card_status, model_card=card,
             change_status=change_status, previous_model_id=expected,
             current_model_id=model_id,
-            card_comparison_status=card_comp, card_changes=differences)
+            card_comparison_status=card_comp, card_changes=differences,
+            initial_reply=initial.response_text)

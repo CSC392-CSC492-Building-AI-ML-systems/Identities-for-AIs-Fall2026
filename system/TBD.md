@@ -1,3 +1,97 @@
+# Current update — F8 RF/Harness V3 open-set candidates (2026-12-01)
+
+- [x] Register immutable known and evaluation-only unseen snapshots from updated 16-model data; exclude six designated identities from fit/query selection/calibration/references. Protect evaluation-only data in training orchestration. Train RF V3 and build Harness V3, register both, retain default V2 worker and old artifacts.
+- [x] Experimental RF max-score rejection (threshold 0.26, known-calibration-only), explicit unseen outcome for RF/Harness, mock/error distinct, review-only card behavior and dashboard support. Held-out matched RF cohort: known 51/60, unseen 14/36; overall 65/96. Weak unseen recall; no automatic activation. Harness actual judge accuracy pending. See `docs/OPEN_SET_V3.md`.
+- [ ] Verify local candidate profile, run real Harness judge on approved matched cohort with explicit cost authorization; compare errors/coverage, and preserve old runtime. Complete interrupted broad regressions; Windows and graphical checks outstanding.
+- [ ] Expand candidate prompt collection for unseen models too; reserve fresh model-disjoint holdout, test nested pseudo-unknown validation, novelty/margin and pooled outlier exposure separately. The now-observed six-model test is not a new untouched holdout. Validate probe-only LoRA; define open-set release gates and reviewed support-set changes before activation. Resume F6.3 registry and F7 polish, then continuous improvement automation.
+
+---
+
+# Current update — F6.2 research dashboard (2026-11-30)
+
+- [x] Separate read-only Streamlit research page using existing report schemas: panel metrics, per-model/family performance and confusion heatmaps, greedy selection rounds and query budgets, paired release comparisons, dataset audits and overlap, historical experiment inventory and replay/Harness diagnostics. Default live profile displayed as configuration, not running-worker status. Optional owner-authenticated existing job GET projects method scores/status without displaying chat or judge payloads. No target/judge calls, training or publication from dashboard.
+- [x] 11 dashboard tests and 103 existing focused regression tests passed on Linux; 23 supported report files, four unsupported files explicitly identified. UI tested through a call recorder, not actual Streamlit/browser. See `docs/RESEARCH_DASHBOARD_F62.md`.
+- [ ] Local Windows/Streamlit checks for F6.1 and F6.2 (including heatmap and optional existing owned-job inspection). F6.3 read-only model/artifact registry next, then F7 polish. Source-pinned release evidence must be regenerated before publication; no changes to existing artifacts or runtime settings.
+- [ ] Later: integrate teammates' updated artifacts, independent known-target evaluation, live diagnostic aggregation with approved ground truth and retention/privacy controls, calibrated scores, expanded query optimization and continuous improvement automation. No automatic promotion, training on ordinary conversations or unapproved paid calls.
+
+---
+
+# Current update — F6.1 Stage 2 probe isolation (2026-11-30)
+
+- [x] Live Stage 2 strategy and method inputs contain only dedicated registered probe observations; ordinary prompt/reply/context are excluded. Stage 1 remains disabled. Legacy input contracts remain available for historical research.
+- [x] Freeze and validate classifier-specific fixed probe panels, preserve shared caching and no retry on failed probes, reject legacy/undeclared/empty/conflicting/reserved/over-budget inputs before live calls. Live budget unchanged (six additional probes). Reviewed publication and rollback enforce live compatibility; historical RF v1 remains evaluable but cannot be restored as a live profile.
+- [x] Nine new isolation tests and 305 other focused test executions passed on Linux, including actual RF v2 parity and compatible/incompatible rollback. No external calls or project artifact changes. See [`docs/STAGE2_ISOLATION_F61.md`](docs/STAGE2_ISOLATION_F61.md).
+- [ ] Confirm F6.1 locally using existing environment and offline demonstration; source-pinned evaluation reports must be regenerated before future publication. F6.2 dashboard next, then F6.3 registry and F7 prototype polish.
+- [ ] When teammates deliver updated artifacts: confirm probe-based adapter/ABI compatibility and exact prompt definitions; compare expanded greedy search against fixed/random panels on independent live or held-out cohorts. Investigate multiple optimized panels, adaptive query selection and calibrated early stopping separately. Any increase in live probe budget requires coordinated authorization and UI changes. Preserve the continuous classifier improvement docket below.
+
+---
+
+# Current update — F6 verification and continuous classifier improvement (2026-11-29)
+
+## Current status and next milestone
+
+- [x] F6 local verification completed, as reported by the local operator, including the Windows regression fix and graphical/conversational checks. The exact live logs and per-method results have not been independently archived in this update.
+- [ ] F6.2: implement a separate read-only research visualization dashboard using existing evaluation reports and versioned artifacts. Surface evidence quality, per-class performance, method availability, probe budgets, candidate scores vs measured accuracy, and historical comparison limitations. No paid calls or training from page rendering.
+- [ ] F6.3: implement the read-only model/dataset/artifact registry dashboard; F7: final prototype demonstration.
+
+## Continuous classifier improvement — resume after team model handoff
+
+- [ ] **Handoff and baseline:** obtain updated model/classifier code, artifacts, canonical identities and actual provider routing IDs, supported labels, preprocessing/feature ABI, prompt definitions, dependencies, training data/split hashes, provenance, and LoRA base revision/label order as applicable. Preserve the current live review profile and existing artifacts; register new versions, never overwrite old ones. Clarify the exact Claude Haiku version reported by the operator before comparing results.
+- [ ] **Live quality investigation:** reproduce the reported Claude Haiku scores in the 0.5 range with authorized known-target trials. Record exact candidate accuracy, counts, per-model/family recall, competing candidates, abstentions/errors, score distributions, query counts and latency. The displayed RF `rf_predict_proba` is not measured accuracy or calibrated confidence; distinguish low scores from wrong predictions. Provider routing is a test label assumption, not independent proof of hidden model identity. Compare live vs replay with fixed probe definitions and compatible cohorts, and review potential distribution shift. Keep user prompts/replies and credentials out of exported metrics.
+- [ ] **Method availability and combination:** verify real Harness separately with worker `--allow-live-judge`, its configured separate credential and explicit per-job consent. Current mock Harness intentionally abstains; RF v2 is the only real candidate producer in that mode. Validate new LoRA weights, pinned base and label order before enabling; compare methods individually, then evaluate fallback/consensus/other fusion strategies using matched cases and budgets. Preserve disagreement and abstention; do not average heterogeneous uncalibrated scores or force an identity. Keep Stage 1 disabled until separately validated.
+- [ ] **Reproducible improvement cycle:** reuse `onboard-model`, dataset onboarding, `training plan/run/history`, `release evaluate/evaluate-run/publish/rollback/history` and the existing registry. After approved data changes, plan affected trainers, train/build fresh candidate versions, register and evaluate on validation, review per-class regressions and coverage, then evaluate a separately frozen holdout under the agreed protocol. Check historical reference overlap, unseen prompts/personas, unknown models/families, and avoid test-set tuning. Compare live performance with separately authorized evaluations where appropriate.
+- [ ] **Continuous automation layer:** design an opt-in local/CI trigger for explicitly approved dataset or model revisions. Key runs by input hashes, method configuration and code/dependency versions; skip unchanged inputs, prevent duplicate/concurrent runs, persist run state, handle failures and partial runs safely, and produce reviewable reports. Use bounded compute/API budgets; no paid target/judge calls without explicit authorization. No training on ordinary chat logs by default; any future data collection must be consented, curated, privacy-reviewed and independently labeled rather than inferred from the system's own predictions.
+- [ ] **Review gate and monitoring:** keep candidate registration distinct from publication and runtime selection. Define acceptance/regression criteria with the team after baseline review; track per-class and aggregate metrics, coverage, errors and costs across releases. Use existing explicit reviewed publication and rollback; restart the worker with the selected profile only after approval. Never automatically promote a candidate identity, rewrite a reviewed deployment baseline, activate an unvalidated artifact, or treat uncalibrated scores as certainty. Calibration, retention policy, unknown-model recognition and production authentication remain separate research/engineering tasks.
+- [ ] **Automation acceptance tests:** unchanged inputs do not retrain; approved changed inputs create a versioned candidate; unapproved data, missing provenance and failed evaluations cannot publish; repeated triggers are idempotent; mock/partial evidence cannot publish; live consent is enforced; previous profile and artifacts survive failures and rollback. Validate new artifacts on the team's actual environments before marking live quality resolved.
+
+Existing training-to-evaluation and reviewed publication are already implemented; the event trigger, live quality loop, and team-reviewed improvement policy are new work, not completed functionality. See `docs/TRAINING_ORCHESTRATOR.md` and `docs/RELEASE_WORKFLOW.md`. Prior entries below are retained as historical context and may include superseded status notes.
+
+---
+
+# Current update — frontend F5 live provider implementation
+
+- [x] Stage 2 live target transport routes: OpenAI, Anthropic, Google and local Ollama; encrypted job provider routing, provider-aware deployment forms and CLI. Explicit completed text blanks, refusal text, reject incomplete/blocked/tool/malformed output; no target retry or redirect. Existing legacy paths remain OpenAI-only.
+- [x] Bounded catalog-reference Harness v2 judge transport (one request for current algorithm, no retry/redirect, separate credential and explicit consent); pinned artifacts unchanged. 89 backend and 37 frontend tests passed (F5 module 21 including 11 inherited tests). No actual target or judge API call. Full core suite timed out during historical RF parity.
+- [x] Git byte-preservation rules and checked F4 repair tool; 38 exact hashes in fresh F5. See `docs/FRONTEND_F5.md` and `docs/OPENAPI_F5.json`.
+- [ ] F5 actual authorized live target and judge smoke/quality validation; model route availability, CPU Ollama performance, cost and distribution shift unverified. F6 actual Streamlit/browser/Windows validation, F7 final demo. Stage 1, actual LoRA training, threshold calibration, production auth and unknown-family detection deferred. Card/data reconciliation remains open.
+
+Older entries below are historical.
+
+---
+
+# Current update — frontend F4 deployment and cards
+
+- [x] Wire Streamlit to existing deployment registration, owner-scoped listing, manual baseline append, history, reviewed card comparisons and linked jobs. Use independently reviewed identities; no automatic promotion.
+- [x] Candidate vs pinned baseline descriptions (match, potential mismatch, disagreement, insufficient evidence); read-only candidate reference cards via the existing API or offline RepositoryCards. Display missing snapshots/fields and separate value/source differences.
+- [x] 8 F4 tests, 8 F2/F3 frontend tests and 89 backend regressions passed. Real RF linked-job replay preserved the original pinned baseline after a manual update. No external calls or changes to classifiers/cards/datasets/backend. See `docs/FRONTEND_F4.md`.
+- [ ] F5: authorized real target/judge validation, live successful blank semantics, additional transports if needed. F6: actual Streamlit browser/widget and Windows launch validation (Streamlit unavailable here); F7: end-to-end demonstration. Stage 1, actual LoRA training, thresholds, unknown-family detection and production authentication remain deferred.
+- [ ] Review upstream collector routes, 899 Gemma records and 30 changed cards separately. Existing historical card completeness/provenance issues remain.
+
+Older entries below are historical.
+
+---
+
+# Current update — frontend integration F2/F3
+
+- [x] Connect Streamlit to local Stage 2 HTTP job API, typed UI projection, explicit target/judge authorization, job polling/resume and candidate-only presentation. Preserve original app, bridge and launch sources under `frontend/demo_ui/upstream/`.
+- [x] Offline replay service uses verified Agentic fixed-panel split (408 traces, 17 identities), same Factory and UI projection, recorded blanks and mock judge; zero external calls. CLI and UI share replay service. Synthetic initial reply cannot be used for LoRA.
+- [x] 70 focused tests passed including 8 new frontend bridge/replay tests and real RF worker execution. Streamlit package not available here; interactive widget/rendering verification remains open. Full suite not rerun.
+- [ ] F4: deployment registration, append-only manually reviewed baseline history, candidate reference cards, reviewed card differences.
+- [ ] F5: real authorized target/judge validation, live successful blank handling, additional provider transports. F6: browser/Streamlit integration and PowerShell launch validation. F7: final demonstration. Stage 1, actual new LoRA training, confidence calibration, production authentication and unknown-family detection remain deferred.
+- [ ] Review upstream collector route changes, 899 Gemma records and 30 changed cards separately; no merge yet. See `docs/FRONTEND_INTEGRATION.md`.
+
+Older entries below are historical.
+
+---
+
+# Current update — demo UI source review
+
+- [x] Extract upstream Streamlit UI source under `system/frontend/demo_ui/`, archived tests under `tests/frontend/reference/`. Original non-live tests: 17 passed, 8 deselected; no Streamlit browser test or real API calls.
+- [ ] Connect UI to existing Stage 2 job API, CPU replay, deployment history and candidate-card lookup. Replace legacy fit threshold/confirmed statuses, static catalog, replay mixing and direct Agentic calls. See `docs/DEMO_UI_REVIEW.md`.
+- [ ] Review branch collector routes, 30 changed card files and 899 new Gemma records; not merged. Stage 1 and LoRA training/threshold calibration remain deferred.
+
+---
+
 # Current update — root repository consolidation
 
 - [x] Consolidate the root release into `system/`, `tests/`, `cards/` plus root README and ignore rules; move collector, research scripts, tests and fixtures; adjust card and onboarding paths and launcher. Preserve registered artifacts, catalog, configuration, backend and immutable raw data byte-for-byte. Remove old root legacy/ and 261 historical derived collector files from the distributed snapshot, retain deferred Stage 1 source and registered artifacts. No changes to the user's actual checkout. See `docs/REPOSITORY_CONSOLIDATION.md` and inventory.
@@ -297,3 +391,24 @@ The Stage 1, Harness and RF software adapters are integrated. LoRA **weights are
 
 - [x] **C1 Stage 1 research-script deduplication:** Removed only the 17 byte-identical `system/reference_stage1/scripts/*.py` copies. Retained original repository-root `scripts/*.py`, all Stage 1 classifiers, thresholds, versioned artifact manifests, and the opt-in Stage 1 feature. Updated original-script parity test to use root scripts when present. After overlay extraction, run the checked `system/tools/apply_c1_cleanup.py --apply` migration to remove stale copies from your working tree. Historical release-manifest provenance is intentionally unmodified; see `docs/CLEANUP_C1_MIGRATION.md`.
 - [ ] **C2–C8 remain unapproved and unchanged.** Do not delete Harness card snapshots, research tests, Jev code, requirements, card tools, collector, or legacy HTTP endpoints without new, separate approval.
+
+## F5 live smoke follow-up — Gemini 3.1 Pro
+
+- [x] User confirmed single short live Google diagnostic returns HTTP 200 / STOP.
+- [ ] Full live Google job: initial response rejected as incomplete; exact original finish reason unknown. Test the narrow Gemini 3.1 Pro reasoning profile (8192 tokens, LOW thinking, 60s HTTPX timeout) with the same prompt via the one-request diagnostic, then mock-judge full job. See `docs/GEMINI_LIVE_SMOKE.md`. Sixteen focused mock-transport tests passed; no full live validation yet. Larger cap and thinking setting may affect accuracy and cost; do not treat this as independent classifier evaluation.
+
+## Current priority — chat-first F6 (supersedes earlier frontend priorities)
+
+- [x] User live Google Gemini 3.1 Pro target + RF v2: complete seven-query jobs, correct top-1 candidate twice (0.29 and 0.36); no confirmed identity. Real Google Harness enabled returned abstention. Three-case recorded live Harness smoke: two correct candidates, one error; no acceptance.
+- [x] F5.3: structured, sanitized Harness diagnostics in UI result and recorded evaluator; unchanged pinned rules. Actual abstention/error reproduction remains open.
+- [x] F6.1 implementation: chat-first prompt/reply + pinned expected card, potential mismatch cards and field diff, expandable evidence; offline match/mismatch demo. Preserve reply through probe-level failures, explicit chat retention opt-in, no baseline auto-update. Existing legacy jobs remain readable but no historical reply recovery.
+- [ ] Local browser launch and user-authorized actual chat match/mismatch tests. Validate real judge diagnostics; additional target providers and deployment-linked live smoke. No accuracy claims from smoke runs.
+- [ ] F6.2 optional research report dashboard and F6.3 read-only registry interface after primary workflow validation; F7 demo. Streaming responses, conversational context, retention/deletion and production auth not implemented. Stage 1, LoRA training, calibration and unknown-family detection remain deferred.
+
+## Current priority — conversational F6 follow-up
+
+- [x] Bounded multi-turn context in initial target requests only (four pairs / 24,000 characters); stateless fixed probes unchanged. Session-scoped context reset, new conversation and previous turn card review.
+- [x] Encrypted progressive initial reply + pinned expected card through owner-scoped polling; retain answer on later unexpected analysis failure. Completed reply, not token streaming. Existing chat result remains authoritative at completion. No new API requests.
+- [x] 112 focused test executions passed, including six new distinct tests. No live requests, browser run or full historical suite. Existing source-pinned release evidence may need regeneration.
+- [ ] Run local two-message UI acceptance (see docs/CHAT_CONVERSATION_F6.md), verify pending answer/card and final comparison. Validate mismatch with a deliberately different expectation, real Harness diagnostics, and deployment-linked/multiple-target behavior. Token streaming, retention/deletion policy and production auth still open.
+- [ ] After primary workflow acceptance, add read-only research visualization dashboard and registry page; prepare F7 demonstration. Stage 1, LoRA training, calibration and unknown-family recognition remain deferred.

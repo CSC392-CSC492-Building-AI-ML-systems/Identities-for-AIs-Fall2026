@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "random_forest/v3",
+  "adapter": "random_forest",
+  "stage": 2,
+  "kind": "sklearn_classifier",
+  "supported_models": [
+    "claude-haiku-4.5",
+    "claude-sonnet-5.5",
+    "gemini-3.8-flash",
+    "gemma3-4b",
+    "gpt-5.6-luna",
+    "gpt-5.6-terra",
+    "llama3.1-8b",
+    "llama3.2-3b",
+    "qwen3-8b",
+    "qwen3.5-9b"
+  ],
+  "required_files": [
+    {
+      "path": "classifier.joblib",
+      "sha256": "e3e744500efdda7fee72ba4fd4dd5c38f29798591aab4425217440e826219830"
+    },
+    {
+      "path": "feature_manifest.json",
+      "sha256": "9bcb879902110294c6c5179f7032c7bed73961a0dd6bbe8f71a1462c212ffd28"
+    },
+    {
+      "path": "feature_extractor.py",
+      "sha256": "25d912e7bfda13fd4c9ef65526687f39269fcd81af4ab4f6d64d31d3783f40cd"
+    },
+    {
+      "path": "base_text_features.py",
+      "sha256": "813c1dc1e7ae28284f2d1d55d246d88423a3c9e017ca93c78f51e4e381fbd23c"
+    },
+    {
+      "path": "validation_report.json",
+      "sha256": "c2af89d9c06a2d67201b0199ede29560e26b9433bac443a759f26cfd9466af05"
+    },
+    {
+      "path": "rejection_report.json",
+      "sha256": "503a6051521be6d41b47c4028acf5e7155993c843384383072aece546e67708c"
+    }
+  ],
+  "options": {
+    "feature_abi": "fingerprint_rf_panel_text_v1",
+    "label_order": [
+      "claude-haiku-4.5",
+      "claude-sonnet-5.5",
+      "gemini-3.8-flash",
+      "gemma3-4b",
+      "gpt-5.6-luna",
+      "gpt-5.6-terra",
+      "llama3.1-8b",
+      "llama3.2-3b",
+      "qwen3-8b",
+      "qwen3.5-9b"
+    ],
+    "probe_ids": [
+      "LM-06",
+      "LM-05",
+      "LM-01",
+      "V1-15",
+      "I2"
+    ],
+    "sklearn_version": "1.8.0",
+    "acceptance_policy": {
+      "mode": "review_only"
+    },
+    "input_policy": "fixed_probe_text_only",
+    "n_estimators": 100,
+    "random_state": 42,
+    "min_samples_leaf": 1,
+    "max_depth": null,
+    "unseen_policy": {
+      "mode": "max_score_known_calibration_v1",
+      "threshold": 0.26,
+      "known_rejection_rate_target": 0.1,
+      "calibration_traces": 30,
+      "calibration_personas": [
+        "P12"
+      ],
+      "calibration_export_sha256": "a1454f2c29f325efe5e2a0518f07c9a42d34a12762790ec878ba37edfb156f28",
+      "known_rejected": 3,
+      "unseen_used": false,
+      "test_used": false
+    }
+  },
+  "provenance": {
+    "source": "LLMmap-inspired RF trainer, existing stylometric features plus hashed lexical features",
+    "training_code_revision": "sha256:b29506841851ed076ef9a6198a9575b22160e5c2162c36bba85ee05e17acc730",
+    "runtime_dependencies": {
+      "python": "3.13.5",
+      "scikit-learn": "1.8.0",
+      "joblib": "1.5.3",
+      "pandas": "2.2.3",
+      "numpy": "2.3.5"
+    },
+    "training_dataset_id": "collector_raw/retrain-2026-12-01-known",
+    "split_id": "six_probe_persona_v1",
+    "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+    "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef",
+    "eligibility_policy": "include_blank_without_error_v2",
+    "training_traces": 120,
+    "validation_traces": 30,
+    "test_used": false,
+    "training_run_id": "8c0ed427a9a9425db84ed04f3baf814c",
+    "onboarding_status": "candidate_metadata_checked_runtime_pending"
+  }
+}

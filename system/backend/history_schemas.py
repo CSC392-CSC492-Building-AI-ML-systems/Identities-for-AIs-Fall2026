@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class StrictBody(BaseModel):
@@ -11,8 +11,14 @@ class StrictBody(BaseModel):
 
 class DeploymentCreate(StrictBody):
     label: str = Field(min_length=1, max_length=100)
-    provider: Literal['openai'] = 'openai'  # M4 has one real target provider
+    provider: Literal['openai', 'anthropic', 'google', 'ollama'] = 'openai'
     requested_model_id: str = Field(min_length=1, max_length=100, pattern=r'^[A-Za-z0-9._:-]+$')
+
+    @model_validator(mode='after')
+    def provider_routing(self):
+        if self.provider == 'google' and ':' in self.requested_model_id:
+            raise ValueError('Google routing ID must be a bare model name')
+        return self
 
     @field_validator('label')
     @classmethod
