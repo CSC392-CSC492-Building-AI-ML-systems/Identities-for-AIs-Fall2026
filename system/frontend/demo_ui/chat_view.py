@@ -55,5 +55,31 @@ def show_turn(turn, label, *, offline=False, pending=False, analysis_failed=Fals
                             st.caption('Candidate'); value(f['after_value'],missing=f['after_missing']); value(f['after_source'])
                             st.divider()
             with st.expander('Candidate card — '+label(c['model_id'])): render_card(c['card'])
+    if turn.get('fallback_card'):
+        render_fallback_card(turn['fallback_card'])
     with st.expander('Expected model card', expanded=pending): render_card(expected['card'])
     st.caption('Cards are repository documentation, not verified attribution or legal advice. No baseline was changed.')
+
+
+def render_fallback_card(fb):
+    """Family- or developer-level card when no exact model is agreed. Plain text only."""
+    st.markdown('**Reference card for the unconfirmed model**')
+    if fb.get('level') == 'none' or not fb.get('card'):
+        st.info(str(fb.get('note') or 'No card can be attached. Needs review.'))
+        return
+    kind = 'Family' if fb['level'] == 'family' else 'Developer'
+    st.text(f"{kind}-level card: {fb['label']} (version unknown, not a confirmed identity)")
+    if fb.get('note'): st.caption(str(fb['note']))
+    with st.expander(f"{kind}-level card — {fb['label']}"):
+        for domain in fb['card'].get('domains', []):
+            st.text(str(domain.get('title') or domain.get('domain')))
+            for field in domain.get('fields', []):
+                st.text(str(field.get('name') or field.get('id')))
+                values = field.get('values') or []
+                if not values: value(None, missing=True)
+                for v in values:
+                    if not field.get('same_for_all'):
+                        st.caption('From: ' + ', '.join(str(m) for m in v.get('from_models', [])))
+                    value(v.get('value'))
+                    if v.get('source'): st.caption('Source'); value(v['source'])
+                st.divider()
