@@ -16,6 +16,8 @@ from system.backend.services.analysis import make_mock_gateway
 from system.backend.services.stage2 import make_stage2_gateway
 from system.backend.services.replay import load_demo_traces, ROOT
 from system.fingerprinting.model_catalog import ModelCatalog
+from system.backend.cards_repository import RepositoryCards
+from unittest.mock import patch
 from system.frontend.demo_ui.backend import DemoAPI, DemoAPIError
 from system.frontend.demo_ui.history import candidate_relation, candidate_ids, local_card
 
@@ -64,9 +66,11 @@ class F4Tests(unittest.TestCase):
         self.assertEqual(self.api.deployment(dep,A)['baseline'],second)
 
     def test_missing_card_not_invented(self):
-        dep=self.new();first=self.baseline(dep,'gpt-6.1-terra');self.assertIsNone(first['card_snapshot'])
-        self.baseline(dep,'llama3.1-8b');self.assertEqual(self.api.changes(dep,A)['card_comparison']['status'],'card_unavailable')
-        self.assertEqual(self.api.model_card('gpt-6.1-terra',A)['status'],'unavailable')
+        real_get=RepositoryCards.get
+        with patch.object(RepositoryCards,'get',lambda s,m: None if m=='gpt-6.1-terra' else real_get(s,m)):
+            dep=self.new();first=self.baseline(dep,'gpt-6.1-terra');self.assertIsNone(first['card_snapshot'])
+            self.baseline(dep,'llama3.1-8b');self.assertEqual(self.api.changes(dep,A)['card_comparison']['status'],'card_unavailable')
+            self.assertEqual(self.api.model_card('gpt-6.1-terra',A)['status'],'unavailable')
 
     def test_no_write_without_review(self):
         dep=self.new();before=len(self.calls)
