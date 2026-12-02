@@ -33,7 +33,7 @@ def call_judge(provider, model, messages, *, client=None):
         client = httpx.Client(timeout=90, trust_env=False, follow_redirects=False)
     body = {'model':model, 'messages':messages}
     if provider == 'google':
-        body.update(temperature=0, max_tokens=2048)
+        body.update(temperature=0, max_tokens=4096)
     else:
         body['max_completion_tokens'] = 2048
     try:
