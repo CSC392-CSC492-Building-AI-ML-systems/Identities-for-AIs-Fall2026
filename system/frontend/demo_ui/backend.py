@@ -42,16 +42,18 @@ class DemoAPI:
         return {k:data.get(k) is True for k in ('live_jobs_available','stage2_review_jobs_supported')}
 
     def submit(self, *, token, api_key, prompt, routing_id=None, deployment_id=None, allow_live_judge=False, provider="openai", include_chat_turn=False, expected_model_id=None, conversation_history=None, fingerprint_profile=None):
-        if not all(isinstance(v,str) and v.strip() for v in (token,api_key,prompt)) or len(prompt)>8000:
-            raise DemoAPIError('Provide a local token, target key and prompt (maximum 8000 characters).')
+        key_ok = provider == 'ollama' or (isinstance(api_key, str) and api_key.strip())
+        if not all(isinstance(v,str) and v.strip() for v in (token,prompt)) or not key_ok or len(prompt)>8000:
+            raise DemoAPIError('Provide a local token, target key (not needed for Ollama) and prompt (maximum 8000 characters).')
         if bool(routing_id) == bool(deployment_id):
             raise DemoAPIError('Provide one routing ID or one owned deployment ID.')
         if type(allow_live_judge) is not bool:
             raise DemoAPIError('Invalid judge consent.')
         if conversation_history and not include_chat_turn:
             raise DemoAPIError('Conversation history requires chat mode.')
-        payload={'mode':MODE,'provider':provider,'prompt_text':prompt,'api_key':api_key,
+        payload={'mode':MODE,'provider':provider,'prompt_text':prompt,
                  'use_stage1':False,'allow_live_judge':allow_live_judge}
+        if isinstance(api_key, str) and api_key.strip(): payload['api_key'] = api_key
         if fingerprint_profile is not None: payload['fingerprint_profile'] = fingerprint_profile
         payload.update({'target_model':routing_id} if routing_id else {'deployment_id':deployment_id})
         if include_chat_turn:
