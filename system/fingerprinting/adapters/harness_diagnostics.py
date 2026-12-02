@@ -14,7 +14,11 @@ def rule_code(rule):
     return 'other_rule'
 
 
-def sanitize(raw, supported):
+def _allowed(value, names):
+    return value if isinstance(value,str) and value in names else None
+
+
+def sanitize(raw, supported, developers=frozenset(), lines=frozenset()):
     if not isinstance(raw,dict): return {}
     mid=raw.get('judge_candidate_model_id')
     fit=raw.get('fit_score')
@@ -28,14 +32,17 @@ def sanitize(raw, supported):
     return {'judge_candidate_model_id':mid if isinstance(mid,str) and mid in supported else None,
             'fit_score':fit,'misfits':rows,'rule':rule,
             'sibling_adjusted':raw.get('sibling_adjusted') is True,
-            'legacy_handoff':raw.get('legacy_handoff') is True}
+            'legacy_handoff':raw.get('legacy_handoff') is True,
+            # Only catalog developer/line names, never free text.
+            'identified_developer':_allowed(raw.get('identified_developer'),developers),
+            'identified_line':_allowed(raw.get('identified_line'),lines)}
 
 
-def public_diagnostics(attempt, supported):
+def public_diagnostics(attempt, supported, developers=frozenset(), lines=frozenset()):
     if attempt.get('outcome')=='error':
         reason=attempt.get('reason','')
         # The exact locally constructed error marker only, never remote text.
         match=re.fullmatch(r'HarnessExecutionError: Harness diagnostic: ([a-z0-9_]+)',reason) if isinstance(reason,str) else None
         return {'error_category':match[1] if match and match[1] in ERRORS else 'method_error'}
     raw=(attempt.get('diagnostics') or {}).get('public_harness')
-    return sanitize(raw,supported) if raw is not None else {}
+    return sanitize(raw,supported,developers,lines) if raw is not None else {}

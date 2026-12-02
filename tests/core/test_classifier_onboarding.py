@@ -93,9 +93,9 @@ class ClassifierOnboardingTests(unittest.TestCase):
         self.manifest['artifact_id']='lora/v9';self.save()
         with self.assertRaisesRegex(OnboardingError,'prefix'):validate(self.root,self.bundle)
     def test_template_no_overwrite(self):
-        dest=Path(self.tmp.name)/'template.json';template(self.root,'random_forest/v1','random_forest/v3',dest)
+        dest=Path(self.tmp.name)/'template.json';template(self.root,'random_forest/v1','random_forest/v99-template-test',dest)
         m=json.loads(dest.read_text());self.assertEqual(m['provenance']['split_id'],'TODO');self.assertTrue(all(x['sha256'] is None for x in m['required_files']))
-        with self.assertRaises(FileExistsError):template(self.root,'random_forest/v1','random_forest/v3',dest)
+        with self.assertRaises(FileExistsError):template(self.root,'random_forest/v1','random_forest/v99-template-test',dest)
     def test_concurrent_writer_lock(self):
         (self.root/'models/.onboarding.lock').write_text('busy')
         with self.assertRaisesRegex(OnboardingError,'locked'):register(self.root,self.bundle,trust_bundle=True)

@@ -145,6 +145,7 @@ class ChatTurnView(BaseModel):
     expected_source: Literal['user_expectation', 'reviewed_baseline']
     candidates: list[ChatCandidateCard]
     relation: Literal['no_mismatch_detected', 'potential_mismatch', 'disagreement', 'insufficient_evidence', 'unseen']
+    fallback_card: dict[str, Any] | None = None  # family/developer card when no exact model is agreed; review-only
     identity_confirmed: Literal[False] = False
 
 

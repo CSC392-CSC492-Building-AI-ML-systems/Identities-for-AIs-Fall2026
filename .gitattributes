@@ -1,0 +1,6 @@
+# Checksummed files must have identical bytes on every OS.
+# -text = git never converts their line endings.
+system/models/** -text
+system/datasets/** -text
+system/fingerprinting/adapters/rf_features.py -text
+system/fingerprinting/adapters/rf_panel_features.py -text
