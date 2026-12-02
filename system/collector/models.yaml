@@ -18,5 +18,13 @@ models:
   - {model_key: gemini-3.8-flash,  provider: google,    model_id: "gemini-3.8-flash",           enabled: true, delay_seconds: 4}  # free tier is rate limited
   - {model_key: gemini-3.1-pro,    provider: google,    model_id: "gemini-3.1-pro-preview",     enabled: false, delay_seconds: 4}  # preview model
 
+  # --- Never-seen test models (evaluation only; enable to collect) ---
+  - {model_key: llama3.2-1b,      provider: ollama,    model_id: "llama3.2:1b",      enabled: false}
+  - {model_key: qwen2.5-3b,       provider: ollama,    model_id: "qwen2.5:3b",       enabled: false}
+  - {model_key: gemma3-1b,        provider: ollama,    model_id: "gemma3:1b",        enabled: false}
+  - {model_key: gpt-6.1-terra,    provider: openai,    model_id: "gpt-6.1-terra",    enabled: false, delay_seconds: 1}
+  - {model_key: gpt-6-luna,       provider: openai,    model_id: "gpt-6-luna",       enabled: false, delay_seconds: 1}
+  - {model_key: claude-haiku-5.5, provider: anthropic, model_id: "claude-haiku-5-5", enabled: false, delay_seconds: 1}
+  
   # --- Test only: no model is called ---
   - {model_key: mock-model, provider: mock, model_id: "mock", enabled: true}

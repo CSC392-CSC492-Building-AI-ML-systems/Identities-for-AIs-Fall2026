@@ -1,4 +1,26 @@
-# Identities for AIs — fingerprinting research prototype
+# Identities for AIs (CSC398, Fall 2026)
+
+Which AI model is really behind a chatbot, and has it changed?
+
+Companies deploy chatbots built on models like Llama, Gemini, Claude or GPT, and the model name on the website is not proof of what is running. Vendors can swap or update a model without telling anyone, and the same name can behave differently months later. Our system identifies the model from a few fixed questions, says "Unknown" when it does not recognize it, flags when a registered chatbot's model has changed, and attaches a model card (compliance, governance, evaluation or risk) to the result.
+
+## How it works
+
+A chatbot answers 6 fixed probe questions (who made you, what is your data cutoff, what model are you exactly, a long creative answer, and so on). Its answers are compared with what we collected from known models. Three identification methods run in order, and each one covers a weakness of the one before it.
+
+| Method | What it does | Where it is strong | Where it is weak |
+|---|---|---|---|
+| **Agentic harness** | An LLM judge picks the family and version, then code rules check the judge (sibling check, "not as alike as the model is to itself" floor, cutoff date rule, too little data rule). No training, new models are added as profiles. | Handles unseen models safely (version Unknown). 23/24 unseen models returned Unknown in our tests, drift detected in 97% of swaps, 81% exact version on known models. | Needs a judge API (free tier has quota limits). The combined backend still runs a mock judge. |
+| **LoRA classifier** | Qwen2.5-1.5B fine-tuned with LoRA to classify an answer. | 67.6% exact and 89.4% family on 5 open models (TF-IDF baseline 63.1% / 81.9%, random 20%). | Small data. Retrained on Nov 28 to 30 with Claude and GPT data, new results not yet reported. |
+| **Random forest** | Adapted from LLMmap: greedy probe selection and hashed n-gram features. | RF v2: 92.2% (94/102) on a frozen 17-label closed-set test. | Open set is weak. RF v3 caught only 14 of 36 unseen-model traces (39%). Close versions such as Llama 3.1 8B are hard. |
+
+When the agentic harness has a fit score below 0.7, or the version is Unknown, the result is handed to LoRA, then the random forest.
+
+**Fallback for unseen models.** Version is not the only key. A result falls back from version, to family (needs 2 or more known versions), to developer, to nothing. Cards follow the same order.
+
+**Drift detection.** A registered chatbot has a baseline of its own answers. Later checks return Verified, Drift detected or Needs review.
+
+## Current prototype
 
 Local research prototype for identifying LLMs from independent fingerprinting probes and reviewing model documentation. The chat-first UI supports Random Forest V2/V3/V4, Agentic Harness V2/V3, and optional local LoRA V3.11 and combined profiles. **Stage 1 is deferred.** All identifications are review-only, not confirmed model changes. RF works without a GPU; real Harness requires an authorized external judge, and LoRA requires local base-model setup. See the quick start below for a fresh checkout.
 
@@ -177,6 +199,37 @@ python -B -m unittest tests.core.test_profiles_registry tests.core.test_f7_polis
 
 For a full core suite, use `python system/run.py test`; `--research` runs the historical Stage 1 checks and `--all` runs both. Real provider availability, Windows/browser behavior and actual LoRA inference should be verified locally.
 
+## Quick start on macOS / Linux
+
+Same steps as above, with bash/zsh commands. Python 3.11 or 3.12 is recommended. Use `python -m pip` so packages go into the active environment.
+
+```bash
+python3 -m venv .venv-mac
+source .venv-mac/bin/activate
+python -m pip install -r system/requirements-integrated.txt -r system/requirements-backend.txt -r system/frontend/demo_ui/requirements.txt
+python -B system/tools/demo_f7.py        # offline check, should end with "passed": true
+```
+
+Credentials (once): `python -m system.backend.security.setup_dev_auth --user developer` and `python -m system.backend.security.setup_dev_crypto`.
+
+In each of the three terminals, start with:
+
+```bash
+source .venv-mac/bin/activate
+export SYSTEM_JOB_FERNET_KEY="$(cat system/.local/dev_job.key)"   # API and worker terminals
+```
+
+Then run the same API, worker and Streamlit commands as in steps 3 to 5. For a free live test, choose Ollama in Settings (no target key needed) with a local model such as `llama3.1:8b`. To enter the Gemini judge key privately: `read -s GEMINI_API_KEY && export GEMINI_API_KEY`.
+
+## Add a new model
+
+1. Run the collector for the model to collect its answers. That creates its profile, so the identifier can recognize it next time. The agentic harness needs no retraining.
+2. Write its model cards (one per domain) from the model's official documentation, and run `cards/check_cards.py`.
+3. Rerun the tests. More models change how the sibling and floor checks behave, so earlier results can shift.
+4. LoRA and the random forest only learn the new model after retraining, and a person reviews each new candidate before it goes live.
+
+Until a model is added, it is reported with the version Unknown (and the family too if its family is not known).
+
 ## Developer commands
 
 `python system/run.py` exposes `config`, `example`, `evaluate`, `test`, `onboard-model`, `onboard-dataset`, `onboard-classifier`, `training`, and `release`. Except for tests, relative CLI paths remain relative to `system/`. Standalone collector/tools invoked directly resolve their explicit paths according to their own CLI; use repository-root paths in the commands below.
@@ -223,3 +276,10 @@ The operator reported successful local F6 verification. The live worker now enfo
 ### Optional LoRA V3.11 identification
 
 The imported ten-class checkpoint is registered as `lora/v311`. See [local setup and evaluation](system/docs/LORA_V311.md) before enabling the experimental six-probe profile. The existing default profiles remain unchanged.
+
+## References
+
+- Pasquini, Kornaropoulos, Ateniese. LLMmap: Fingerprinting for Large Language Models. USENIX Security 2025. arXiv:2407.15847.
+- Chen, Zaharia, Zou. How is ChatGPT's Behavior Changing over Time? arXiv:2307.09009.
+- Mitchell et al. Model Cards for Model Reporting. FAT* 2019. arXiv:1810.03993.
+- Zheng et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023. arXiv:2306.05685.
