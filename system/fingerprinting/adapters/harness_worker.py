@@ -71,6 +71,9 @@ def main() -> None:
         diagnostic['judge_candidate_model_id']=next((k for k,v in check_chatbot.MODELS.items() if v[1]==version),None)
         diagnostic['fit_score']=response.get('fit_score')
         diagnostic['legacy_handoff']=response.get('handoff_to_next_method')
+        identified=response.get('identified') or {}
+        diagnostic['identified_developer']=identified.get('developer')
+        diagnostic['identified_line']=identified.get('family')
         response['public_harness']=diagnostic
     print(MARKER + json.dumps(response, ensure_ascii=False, allow_nan=False))
 

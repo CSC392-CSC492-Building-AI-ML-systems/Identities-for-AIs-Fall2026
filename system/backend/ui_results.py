@@ -67,7 +67,9 @@ def summarize_stage2_result(report, baseline, catalog, judge):
                         row['score'], row['score_type'] = a.score, a.score_type
             if method=='harness' and judge!='mock':
                 from ..fingerprinting.adapters.harness_diagnostics import public_diagnostics
-                row['diagnostics']=public_diagnostics({'outcome':a.outcome,'reason':a.reason,'diagnostics':a.diagnostics},catalog.model_ids)
+                from .cards_repository import catalog_names
+                developers, lines = catalog_names(catalog)
+                row['diagnostics']=public_diagnostics({'outcome':a.outcome,'reason':a.reason,'diagnostics':a.diagnostics},catalog.model_ids,developers,lines)
         elif artifact is not None:
             row['status'] = 'error'
         rows.append(row)
