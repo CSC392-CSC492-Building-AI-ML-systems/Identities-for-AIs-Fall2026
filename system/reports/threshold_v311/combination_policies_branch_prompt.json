@@ -1,0 +1,669 @@
+{
+  "status": "exploratory_not_independent_test",
+  "selection": "most conservative thresholds on known-only calibration with coverage >= 0.9 and accuracy >= 0.8; test scored once",
+  "methods": [
+    "random_forest",
+    "harness"
+  ],
+  "sanity_check_josh_selected": null,
+  "results": [
+    {
+      "policy": "final_gate",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "final_gate+gap",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0.2,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "final_gate",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 0.25,
+        "harness": 1.0
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.9,
+        "known_coverage": 0.9333,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 27,
+          "known_accepted": 28,
+          "known_review": 0,
+          "known_false_reject": 2
+        }
+      },
+      "test": {
+        "known_accuracy": 0.8333,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0333,
+        "unknown_detection_rate": 0.3611,
+        "unseen_false_acceptance_rate": 0.5278,
+        "unseen_review_rate": 0.1111,
+        "counts": {
+          "known": 60,
+          "known_correct": 50,
+          "known_accepted": 54,
+          "known_review": 2,
+          "known_false_reject": 4,
+          "unseen": 36,
+          "unseen_detected": 13,
+          "unseen_false_accept": 19,
+          "unseen_review": 4
+        }
+      }
+    },
+    {
+      "policy": "final_gate+gap",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 0.25,
+        "harness": 1.0
+      },
+      "rf_gap": 0.06,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.9,
+        "known_coverage": 0.9333,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 27,
+          "known_accepted": 28,
+          "known_review": 0,
+          "known_false_reject": 2
+        }
+      },
+      "test": {
+        "known_accuracy": 0.8167,
+        "known_coverage": 0.8833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.4444,
+        "unseen_false_acceptance_rate": 0.5,
+        "unseen_review_rate": 0.0556,
+        "counts": {
+          "known": 60,
+          "known_correct": 49,
+          "known_accepted": 53,
+          "known_review": 0,
+          "known_false_reject": 7,
+          "unseen": 36,
+          "unseen_detected": 16,
+          "unseen_false_accept": 18,
+          "unseen_review": 2
+        }
+      }
+    },
+    {
+      "policy": "first_pass",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "first_pass+gap",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0.2,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "first_pass",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "first_pass+gap",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0.2,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "unknown_veto",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "unknown_veto+gap",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0.06,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.6833,
+        "known_coverage": 0.7333,
+        "known_review_rate": 0.05,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.5,
+        "unseen_review_rate": 0.1944,
+        "counts": {
+          "known": 60,
+          "known_correct": 41,
+          "known_accepted": 44,
+          "known_review": 3,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 18,
+          "unseen_review": 7
+        }
+      }
+    },
+    {
+      "policy": "unknown_veto",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7167,
+        "known_coverage": 0.7833,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.6944,
+        "unseen_review_rate": 0.0,
+        "counts": {
+          "known": 60,
+          "known_correct": 43,
+          "known_accepted": 47,
+          "known_review": 0,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 25,
+          "unseen_review": 0
+        }
+      }
+    },
+    {
+      "policy": "unknown_veto+gap",
+      "order": [
+        "harness",
+        "random_forest"
+      ],
+      "thresholds": {
+        "random_forest": 1.0,
+        "harness": 0.65
+      },
+      "rf_gap": 0.06,
+      "meets_minimums": true,
+      "calibration": {
+        "known_accuracy": 0.8,
+        "known_coverage": 0.9,
+        "known_review_rate": 0.0,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 24,
+          "known_accepted": 27,
+          "known_review": 0,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.6833,
+        "known_coverage": 0.7333,
+        "known_review_rate": 0.05,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.5,
+        "unseen_review_rate": 0.1944,
+        "counts": {
+          "known": 60,
+          "known_correct": 41,
+          "known_accepted": 44,
+          "known_review": 3,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 18,
+          "unseen_review": 7
+        }
+      }
+    },
+    {
+      "policy": "agreement",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 0.2,
+        "harness": 0.65
+      },
+      "rf_gap": 0,
+      "meets_minimums": false,
+      "calibration": {
+        "known_accuracy": 0.7667,
+        "known_coverage": 0.7667,
+        "known_review_rate": 0.1333,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 23,
+          "known_accepted": 23,
+          "known_review": 4,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7,
+        "known_coverage": 0.7333,
+        "known_review_rate": 0.05,
+        "unknown_detection_rate": 0.3056,
+        "unseen_false_acceptance_rate": 0.3889,
+        "unseen_review_rate": 0.3056,
+        "counts": {
+          "known": 60,
+          "known_correct": 42,
+          "known_accepted": 44,
+          "known_review": 3,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 11,
+          "unseen_false_accept": 14,
+          "unseen_review": 11
+        }
+      }
+    },
+    {
+      "policy": "agreement+gap",
+      "order": [
+        "random_forest",
+        "harness"
+      ],
+      "thresholds": {
+        "random_forest": 0.2,
+        "harness": 0.65
+      },
+      "rf_gap": 0.02,
+      "meets_minimums": false,
+      "calibration": {
+        "known_accuracy": 0.7667,
+        "known_coverage": 0.7667,
+        "known_review_rate": 0.1333,
+        "unknown_detection_rate": null,
+        "unseen_false_acceptance_rate": null,
+        "unseen_review_rate": null,
+        "counts": {
+          "known": 30,
+          "known_correct": 23,
+          "known_accepted": 23,
+          "known_review": 4,
+          "known_false_reject": 3
+        }
+      },
+      "test": {
+        "known_accuracy": 0.7,
+        "known_coverage": 0.7333,
+        "known_review_rate": 0.05,
+        "unknown_detection_rate": 0.4167,
+        "unseen_false_acceptance_rate": 0.3333,
+        "unseen_review_rate": 0.25,
+        "counts": {
+          "known": 60,
+          "known_correct": 42,
+          "known_accepted": 44,
+          "known_review": 3,
+          "known_false_reject": 13,
+          "unseen": 36,
+          "unseen_detected": 15,
+          "unseen_false_accept": 12,
+          "unseen_review": 9
+        }
+      }
+    }
+  ]
+}
