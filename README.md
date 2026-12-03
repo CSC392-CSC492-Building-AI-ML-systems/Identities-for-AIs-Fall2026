@@ -27,11 +27,17 @@ Joshua's saved first-pass exploratory comparison reports 55/60 known correct, 17
 
 RF V3 is the initial default for easy setup; select the sequential profile for the full demonstration after installing LoRA and enabling the real judge. Historical configurations and the credential-free recorded RF V2 demonstration remain research-only. Stage 1 is deferred. No new management pages are introduced.
 
+## TA marking guide
+
+Start with [TA_WALKTHROUGH.md](TA_WALKTHROUGH.md) for the recommended review sequence, exact UI inputs, representative API commands and expected results. This README is the installation and troubleshooting reference. The [optional advanced testing guide](system/docs/TA_ADVANCED_TESTING.md) provides comprehensive API, developer lifecycle, and regression/source evidence; there is no need to perform every test or retrain any model for marking.
+
+For the **full four-profile review**, complete Quick start steps 1–2, both optional Harness and LoRA setup sections, then use the combined three-terminal startup blocks in the TA walkthrough (or steps 3–5 with the appropriate flags and judge configuration). Step 6 explains the basic chat setup; the walkthrough specifies the review scenarios. The team provides authorized provider keys and accessible routing IDs privately; reviewers generate their own local developer token and encryption key. No credentials are stored in these instructions. For an offline-only review, use the short route below.
+
 ## Reviewer quick start (no credentials or GPU)
 
 For the fastest evaluation, use the recorded offline demonstration. It runs an actual RF V2 classifier on recorded probes, with a mock Harness that abstains. It is **not** the new three-method sequence or a new live experiment.
 
-1. Obtain the full project checkout/archive and follow **Quick start, step 1** below to install the basic dependencies. If using Git LFS, run `git lfs pull` after cloning and before checking artifacts.
+1. Obtain the full project checkout/archive and follow **Quick start, step 1** below to install the basic dependencies. If using a Git checkout, complete the Git LFS commands in step 1 before checking artifacts.
 2. Run only `python -m streamlit run system/frontend/demo_ui/app.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false` from the active environment at the repository root.
 3. Open <http://127.0.0.1:8501>, choose **Offline demonstration**, and select the recorded Claude Haiku 4.5 / BK4 / sample 0 trace.
 4. Run once with Claude Haiku 4.5 as the expected model (match) and once with Llama 3.1 8B (potential mismatch). Inspect the candidate evidence and model cards.
@@ -48,15 +54,9 @@ For real identification, follow all six live startup steps below. For the primar
 
 Run these commands from the **repository root** (the folder containing this README, `system/`, `cards/`, and `tests/`). Use three terminals in the same checkout. Python **3.11 or 3.12 (64-bit)** is recommended for the live dependencies. For the basic RF UI, no GPU or large model download is needed.
 
-### Git LFS — Required model artifacts
+### 1. Pull the branch and install dependencies (once)
 
-This repository uses Git Large File Storage (Git LFS) to store
-trained model weights that exceed GitHub's standard file size limit.
-
-Ensure Git LFS is installed before setting up the project.
-If necessary, download it from https://git-lfs.com/.
-
-From the repository root, run:
+After cloning the repository and switching to the submitted branch, open PowerShell in the repository root. The trained LoRA V3.11 adapter (`system/models/lora/v311/adapter_model.safetensors`, approximately 141 MB) exceeds GitHub's standard file-size limit and is distributed through Git LFS for Git checkouts. Install [Git LFS](https://git-lfs.com/) if needed and run:
 
 ```powershell
 git lfs install
@@ -65,22 +65,9 @@ git lfs pull
 git lfs ls-files
 ```
 
-This downloads the trained LoRA V3.11 adapter weights.
-Without Git LFS, the repository may contain only a pointer
-file rather than the actual trained model.
-
-The adapter can be found at:
-
-`system/models/lora/v311/adapter_model.safetensors`
-
-No model retraining is required.
-
-### 1. Pull the branch and install dependencies (once)
-
-After cloning the repository and switching to the shared branch, open PowerShell in the repository root. If you extracted the complete ZIP instead, skip `git pull` (and any Git LFS commands); use the extracted folder containing this README. If the team stores the adapter with Git LFS, run `git lfs pull` before the preflights.
+Confirm that the adapter appears in the LFS listing and that the local file is the actual large weights file, not a tiny text pointer. If you extracted a complete ZIP containing the actual weights, skip all four Git commands. After installing the Python dependencies below, run `python -B system/tools/check_lora_v311.py` to check the adapter's integrity. The separate Qwen base download is only needed for actual LoRA/sequential inference; see the optional setup section.
 
 ```powershell
-git pull
 python --version
 python -m venv .venv-lora
 .\.venv-lora\Scripts\Activate.ps1
@@ -246,7 +233,7 @@ For the full core suite, use `python system/run.py test`; `--research` runs the 
 
 ## Quick start on macOS / Linux
 
-Same steps as above, with bash/zsh commands. Python 3.11 or 3.12 is recommended. Use `python -m pip` so packages go into the active environment.
+Same steps as above, with bash/zsh commands. Python 3.11 or 3.12 is recommended. For Git checkouts run the same four Git LFS/pull commands from step 1 before checking artifacts. Use `python -m pip` so packages go into the active environment.
 
 ```bash
 python3 -m venv .venv-mac
@@ -273,7 +260,7 @@ Then run the same `python -m uvicorn`, `python -B -m system.backend.worker`, and
 3. Rerun the tests. More models change how the sibling and floor checks behave, so earlier results can shift.
 4. LoRA and the random forest only learn the new model after retraining, and a person reviews each new candidate before it goes live.
 
-Until a model is added, it is reported with the version Unknown (and the family too if its family is not known).
+Registering a model adds catalog metadata, not a classifier label. An unsupported target may be rejected as unseen or incorrectly matched to a supported label; exact predictions are limited to the trained identities. Family/developer fallback is conditional on evidence. See the walkthrough for a safe onboarding preview; actual data collection is a separate CLI operation.
 
 ## Developer commands
 
@@ -296,7 +283,7 @@ python system/run.py release history
 - [Training orchestrator](system/docs/TRAINING_ORCHESTRATOR.md), [RF](system/docs/RF_MULTI_PROMPT.md), [LoRA](system/docs/LORA_TRAINING.md), [Harness](system/docs/HARNESS_REFERENCE_BUILDER.md)
 - [Evaluation and publication](system/docs/RELEASE_WORKFLOW.md), [current backlog](system/TBD.md)
 
-No local secrets, Git history, virtual environments, databases or unpublished training runs are shipped. The LoRA safetensors file is approximately 141 MiB; coordinate Git LFS or separate artifact distribution before committing it to a remote with ordinary Git file-size limits. If a virtual environment is already tracked, remove it from the Git index without deleting the local environment (`git rm -r --cached -- .venv-lora`). Historical Stage 1 sources remain under `system/research/stage1/`; their derived data is no longer shipped. Raw datasets and registered immutable artifacts are retained. This is a local research prototype, not a production service. Review collection licences and access permissions before using or redistributing data.
+No local secrets, Git history, virtual environments, databases or unpublished training runs are shipped. The LoRA safetensors file exceeds the ordinary GitHub file-size limit; use Git LFS for the trained adapter as described in step 1. Do not commit the downloaded Qwen base model. If a virtual environment is already tracked, remove it from the Git index without deleting the local environment (`git rm -r --cached -- .venv-lora`). Historical Stage 1 sources remain under `system/research/stage1/`; their derived data is no longer shipped. Raw datasets and registered immutable artifacts are retained. This is a local research prototype, not a production service. Review collection licences and access permissions before using or redistributing data.
 
 ## Historical implementation notes (F2–F6.1)
 
