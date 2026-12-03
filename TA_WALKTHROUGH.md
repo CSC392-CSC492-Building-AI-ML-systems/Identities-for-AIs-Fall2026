@@ -22,6 +22,30 @@ This guide is a feature-by-feature companion to the [root README](README.md). Pl
 
 Use the supplied complete repository plus the Windows acceptance and assistant Markdown updates if those are distributed separately. Do not apply older incremental archives over a newer release. Run from the directory containing `README.md`, `system/`, `cards/`, `tests/`. Python 3.11 or 3.12 (64-bit) is recommended. Obtain actual artifact files (not Git LFS pointers). Do not copy team credentials or `.local` databases. See [README](README.md) for macOS/Linux equivalents, troubleshooting and optional components.
 
+### 2.0 Download trained model artifacts (Git LFS)
+
+If reviewing the project through a GitHub checkout, ensure
+Git LFS is installed and run:
+
+```powershell
+git lfs install
+git lfs pull
+git lfs ls-files
+```
+
+The LoRA V3.11 adapter is approximately 141 MB and is stored
+using Git LFS.
+
+After installing the Python dependencies, verify the
+adapter's integrity using:
+
+```powershell
+python -B system/tools/check_lora_v311.py
+```
+
+If the repository was supplied as a complete ZIP containing
+the actual model weights, the Git LFS download is unnecessary.
+
 ### 2.1 Offline or fresh installation (Windows PowerShell)
 
 ```powershell
