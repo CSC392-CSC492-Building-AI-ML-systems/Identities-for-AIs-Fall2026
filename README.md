@@ -42,6 +42,38 @@ python check_chatbot.py identify --model gemma3-4b --persona P13 --domain risk
 
 Add `--replay` to use collected answers instead of calling a model (free). Run `agent/run_all_tests.sh` for the automated tests.
 
+## Model cards
+
+Once a model is identified, the system attaches a model card for the domain the user picks. Each card says what that model means for a bank, in four domains:
+
+| Domain | What it covers |
+|---|---|
+| Compliance | Licence and usage rules |
+| Governance | How the model is approved and kept under review |
+| Evaluation | What has been measured about it |
+| Risk | Known risks (accuracy, data leakage, misuse) |
+
+**Coverage:** 17 models, with a card in every domain (68 cards).
+
+| Family | Models |
+|---|---|
+| Claude | Haiku 4.5, Haiku 5.5, Sonnet 5.5 |
+| Gemini | 3.1 Pro, 3.8 Flash |
+| Gemma | 3 1B, 3 4B |
+| GPT | 5.6 Luna, 5.6 Terra, 6 Luna, 6.1 Terra |
+| Llama | 3.1 8B, 3.2 1B, 3.2 3B |
+| Qwen | 2.5 3B, 3 8B, 3.5 9B |
+
+**How cards work**
+- Every value has a source link and a retrieval date. Missing information is recorded as "Not disclosed", never guessed.
+- Each field is filled by research (looked up once per model), the licence library (`collector/licences.yaml`), the organization (entered by the bank), or the system (produced at run time).
+- If the exact version has no card, the system falls back to the family, then the developer. Family-level fields can be shown with a "not confirmed" label.
+- Files: `cards/data/<domain>/<model>.yaml`, field definitions in `cards/fields/`.
+- Tools: `cards/new_model.py` creates blank cards for a new model, `cards/check_cards.py` checks all cards (run it before every commit), and `cards/show_card.py` prints a model's cards.
+
+Cards are drafts from public sources and should be reviewed by a person before anyone relies on them.
+
+
 ## Add a new model
 
 1. Run the collector for the model to collect its answers. That creates its profile, so the identifier can recognize it next time. The agentic harness needs no retraining.
@@ -51,10 +83,16 @@ Add `--replay` to use collected answers instead of calling a model (free). Run `
 
 Until a model is added, it is reported with the version Unknown (and the family too if its family is not known).
 
-## Privacy 
+## Team contributions
 
-In live mode, the six probe answers are sent to a third-party judge (Gemini). Chatbot output can contain confidential content, such as fragments of a system prompt. **Test mode (the default) makes no external calls.** The answer library contains no personal data: all prompts and personas are synthetic or public.
-
+| Person | Contributions |
+|---|---|
+| Pragya Chaturvedi | Agentic harness, data collection script, model card checks and fixes, tests and writeup, README |
+| Tiana Kayemba | Collector, agentic harness co-development and testing, fingerprint data (Llama 3.1 8B, Llama 3.2 3B, Gemma 3 4B, Claude), domain cards and licence library, model cards for all 17 models |
+| Sarah Khalaf | Gemini 3.1 Pro, Gemma 3 4B and GPT-5.6 data, LoRA notebooks, installable package, demo run script fixes, demo |
+| Mahak Mishra | Qwen3.5 9B data, LoRA fine-tuning (v1 and v2), Streamlit demo UI (checker and register pages), README |
+| Aayush Patel | Combined system: FastAPI backend, training orchestrator, release/publish/rollback tools, research dashboard, RF/Harness v2 and v3, random forest preprocessing, repo consolidation |
+| Joshua Ramnauth | Random forest training and retraining, LoRA retraining with Claude and GPT data, threshold-calibration experiment, fingerprint data, RF checksum fix |
 
 ## References
 
