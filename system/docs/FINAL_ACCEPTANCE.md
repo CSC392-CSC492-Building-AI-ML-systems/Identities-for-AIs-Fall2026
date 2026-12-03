@@ -1,6 +1,6 @@
 # Final acceptance and reviewer access
 
-Feature freeze: the four live identification choices are RF V3, Harness V3, LoRA V3.11 and the sequential RF V3 (0.45) → Harness V3 (0.85) → LoRA V3.11 (0.65) policy. Do not add features unless a release-blocking issue is found. The final sequence's 75% reported result is developmental, not an independent accuracy claim.
+Feature freeze: the four live API profiles are RF V3, Harness V3, LoRA V3.11 and the sequential RF V3 (0.45) → Harness V3 (0.85) → LoRA V3.11 (0.65) policy. New live chat jobs use Sequential only; standalone testing uses authenticated API clients. Do not add features unless a release-blocking issue is found. The final sequence's 75% reported result is developmental, not an independent accuracy claim.
 
 ## A. Clean installation (no external requests)
 
@@ -26,7 +26,7 @@ The RF preflight should report READY, the LoRA bundle check should report integr
 | Worker | Starts without errors with the same DB and encryption key |
 | UI | Loads from localhost; no browser traceback; each reply has its own Model cards popover |
 | Offline replay | Recorded match and potential mismatch; candidate not confirmed, cards available |
-| Settings | Saved values persist after navigation; target/profile changes require renewed consent |
+| Settings | Saved values persist after in-app navigation; browser refresh may reset the session; target changes require renewed consent |
 | Auth isolation | Wrong token rejected; separate users cannot access each other's jobs/deployments |
 
 ## B. Live acceptance (requires explicit authorization)
@@ -40,7 +40,7 @@ Configure a non-confidential test target, with an exact route and expected model
 | LoRA V3.11 | `--profile lora_v311` | Six probes; actual local inference; no judge |
 | Sequential | `--profile sequential_v311 --allow-live-judge` | Five or six probes; RF first; only call later methods on handoff |
 
-Each preflight above uses `python -B system/tools/check_live_profiles.py` with the specified flags. Complete the LoRA base-revision binding and smoke inference first. Set `SYSTEM_ENABLE_EXPERIMENTAL_LORA=1` in the same terminal running the LoRA and sequential preflight commands; in PowerShell use `$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'`. A result of `LORA_OPERATOR_DISABLED` indicates the missing flag, not a weight failure. Complete judge configuration in the worker terminal before judge-enabled preflights. Verify the original answer appears independently, no original chat content enters fingerprinting, results remain review-only, and model cards match supported evidence. Check the handoff trace, including skipped stages. Don't force low-confidence behavior by choosing a wrong expected model: the expected model is a comparison baseline, not a classifier input. Automated sequential tests cover deterministic boundary and failure cases; live runs may not exercise every branch.
+Test RF/Harness/LoRA through the live-job API, not the UI; test Sequential in the chat. Each preflight above uses `python -B system/tools/check_live_profiles.py` with the specified flags. Complete the LoRA base-revision binding and smoke inference first. Set `SYSTEM_ENABLE_EXPERIMENTAL_LORA=1` in each service terminal (including the API) and in the terminal running the LoRA and sequential preflight commands; in PowerShell use `$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'`. A result of `LORA_OPERATOR_DISABLED` indicates the missing flag, not a weight failure. Restart the API and worker if originally launched without it. The initial missing base score head warning is expected; trained adapter tensor verification and smoke inference must pass. Complete judge configuration in the worker terminal before judge-enabled preflights. Verify the original answer appears independently, no original chat content enters fingerprinting, results remain review-only, and model cards match supported evidence. Check the handoff trace, including skipped stages. Don't force low-confidence behavior by choosing a wrong expected model: the expected model is a comparison baseline, not a classifier input. Automated sequential tests cover deterministic boundary and failure cases; live runs may not exercise every branch.
 
 For the per-response card UI, submit two authorized turns and open/close each **Model cards** popover independently. Verify the earlier turn still displays its own snapshot, that expected/candidate/fallback cards and available differences are readable, and that opening/closing the popover does not submit another job. Verify pending and failed analysis retain the original reply. Use the recorded demo first to check the popup without paid calls.
 

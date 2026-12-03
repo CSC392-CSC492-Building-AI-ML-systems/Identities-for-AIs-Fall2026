@@ -5,13 +5,13 @@ from .backend import DemoAPI, DemoAPIError
 from .conversation import clear_conversation
 from system.backend.services.profiles import PROFILES, validate_consent, profile_supported_models
 
-from .settings_state import (DEFAULTS, DRAFT, draft, restore_widget, record_widget,
+from .settings_state import (DEFAULTS, DRAFT, UI_PROFILE, UI_PROFILES, draft, restore_widget, record_widget,
                              reset_authorization, clear_settings, discard_unavailable_profile)
 
 
 def show_settings(catalog,label,token,pending):
     st.header('Chat settings')
-    st.caption('Drafts and saved settings stay in this local session when you navigate. Only Save applies edits to new jobs. Entering the first developer token does not erase drafts; replacing or clearing a token removes private data and consent.')
+    st.caption('Drafts and saved settings stay in this local session when you navigate. A browser reload or new session may clear them; secrets are not persisted to the browser. Only Save applies edits to new jobs. Entering the first developer token does not erase drafts; replacing or clearing a token removes private data and consent.')
     if pending:
         st.info('Finish the current job before changing settings. Return to Chat to monitor it.'); return
     if st.session_state.pop('reset_settings_widgets',False):
@@ -25,18 +25,19 @@ def show_settings(catalog,label,token,pending):
         return fn(title, key=key, on_change=record_widget,
                   args=(state,key), kwargs={'authorization_sensitive':sensitive}, **kwargs)
 
-    if discard_unavailable_profile(state, PROFILES):
-        st.warning('The saved profile is no longer enabled. Choose a replacement and save with renewed authorization.')
+    if discard_unavailable_profile(state, UI_PROFILES):
+        st.warning('Live chat now uses sequential identification only. Save your settings with renewed target and judge authorization.')
         saved={**saved,'profile':DEFAULTS['profile']}
     elif 'saved_chat_settings' in st.session_state:
         st.caption('Active configuration: '+PROFILES[saved['profile']][1]+' · '+saved['provider']+' / '+saved['routing'])
     else: st.info('No chat settings saved yet.')
     st.subheader('Fingerprinting')
-    profile=widget(st.selectbox,'Fingerprinting method and version','settings_profile',saved['profile'],sensitive=True,choices=list(PROFILES),options=list(PROFILES),format_func=lambda p:PROFILES[p][1])
+    profile=UI_PROFILE
+    draft(state)['settings_profile']=profile
+    st.text(PROFILES[profile][1])
+    st.caption('Live chat uses the sequential pipeline. Standalone classifiers remain available through the authenticated API.')
     _,_,budget,has_harness,requires_judge,_=PROFILES[profile]
     st.caption(f'Up to {budget+1} target requests: one ordinary answer and {budget} fingerprinting probes. '+('Up to one additional judge request if authorized.' if has_harness else 'No external judge.'))
-    if profile.endswith(('v3','v4')) or profile.startswith('review_'): st.warning('Experimental open-set candidates: unseen recall is limited; outputs remain review-only.')
-    if profile == 'lora_v311': st.warning('Experimental local LoRA: six independent probes, mean softmax, unvalidated 0.8 rejection threshold. Requires a locally cached and bound base-model revision. No external judge.')
     if profile == 'sequential_v311': st.warning('RF V3 (0.45) → Harness V3 (0.85) → LoRA V3.11 (0.65). Stops at the first qualifying candidate. Requires a bound LoRA base revision and real judge authorization.')
     if requires_judge: st.info('This Harness profile requires a worker started with --allow-live-judge and configured judge credentials. A mock judge does not identify models.')
     try:

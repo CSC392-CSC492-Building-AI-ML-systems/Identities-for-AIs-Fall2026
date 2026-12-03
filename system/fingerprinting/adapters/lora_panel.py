@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 import re
 from time import perf_counter
 from .lora import LoRAIdentifier, LoRAConfigurationError
@@ -39,7 +40,7 @@ def verify_bundle(manifest):
         or cfg.get('lora_alpha')!=64 or 'score' not in cfg.get('modules_to_save',[])):
         raise LoRAConfigurationError('Unexpected v311 PEFT contract')
     from safetensors import safe_open
-    with safe_open(root/'adapter_model.safetensors',framework='pt',device='cpu') as f:
+    with safe_open(root/'adapter_model.safetensors',framework='numpy',device='cpu') as f:
         keys=[k for k in f.keys() if k.endswith('score.weight')]
         if len(keys)!=1 or list(f.get_slice(keys[0]).get_shape())!=[10,1536]:
             raise LoRAConfigurationError('Missing ten-class trained score head')
@@ -93,6 +94,7 @@ class LoRAProbeIdentifier(LoRAIdentifier):
         if tok.pad_token is None:tok.pad_token=tok.eos_token
         if tok.pad_token_id is None:raise LoRAConfigurationError('Missing padding token')
         tok.padding_side='right'
+        print('LoRA V3.11: loading base model; an initial missing score.weight is expected before the trained adapter is loaded.', file=sys.stderr, flush=True)
         base=AutoModelForSequenceClassification.from_pretrained(self.manifest.options['base_model'],
             revision=self.base_revision,local_files_only=True,trust_remote_code=False,use_safetensors=True,
             num_labels=len(self.labels),id2label=dict(enumerate(self.labels)),label2id={v:i for i,v in enumerate(self.labels)})
@@ -110,6 +112,7 @@ class LoRAProbeIdentifier(LoRAIdentifier):
                     not torch.equal(loaded.detach().cpu(),saved.to(loaded.dtype))):
                     raise LoRAConfigurationError('Loaded LoRA tensor differs from supplied weights')
         del state, saved, loaded
+        print('LoRA V3.11: all saved adapter tensors verified, including the trained ten-class score.weight head.', file=sys.stderr, flush=True)
         device=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         model.to(device);model.eval()
         def run(text):

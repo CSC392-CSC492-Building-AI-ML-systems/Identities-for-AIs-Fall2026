@@ -72,7 +72,7 @@ def show_registry(root,catalog,label):
         st.caption('Manifest inventory only; use the existing dataset audit CLI to verify hashes and partitions.')
     else:
         st.dataframe(profile_rows(),hide_index=True,use_container_width=True)
-        st.caption('Selectable review profiles, not an indication that a particular worker or external judge is running.')
+        st.caption('Sequential is the only live-chat profile. The three standalone profiles are available to authenticated API clients. Listing a profile does not indicate worker readiness.')
         try:
             receipts=history(root)
             if receipts: st.json(receipts,expanded=False)

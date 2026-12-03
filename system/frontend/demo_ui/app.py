@@ -2,7 +2,7 @@
 from pathlib import Path
 import sys
 import html
-from system.frontend.demo_ui.settings_state import reconcile_token, discard_unavailable_profile
+from system.frontend.demo_ui.settings_state import reconcile_token, discard_unavailable_profile, UI_PROFILE, UI_PROFILES
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 import streamlit as st
 from system.frontend.demo_ui.style import CSS
@@ -93,8 +93,8 @@ def navigate(page):
 st.sidebar.caption('Stage 1 is deferred. All classifier candidates are review-only.')
 token=st.sidebar.text_input('Local development bearer token',type='password',key='live_token')
 reconcile_token(st.session_state,token)
-if discard_unavailable_profile(st.session_state,PROFILES):
-    st.sidebar.warning('The old classifier combination was retired. Open Settings and save one of the four supported methods.')
+if discard_unavailable_profile(st.session_state,UI_PROFILES):
+    st.sidebar.warning('Live chat now uses sequential identification only. Open Settings and save with renewed authorization.')
 if mode=='Research dashboard':
     show_research(ROOT,catalog,token)
 elif mode=='Monitored deployments':
@@ -154,11 +154,11 @@ else:
     job=st.session_state.get('live_job'); pending=bool(job and job['status'] in ('queued','running'))
     settings=st.session_state.get('saved_chat_settings')
     if not settings:
-        st.info('Choose a fingerprinting profile and configure your target in Settings.')
+        st.info('Configure your target and authorize sequential identification in Settings.')
         st.button('Open settings',type='primary',on_click=navigate,args=('Settings',))
         st.button('Try a credential-free demo',on_click=navigate,args=('Offline demonstration',))
         st.stop()
-    profile=settings['profile']; link=settings['link']; routing=settings['routing']; expected=settings['expected']
+    profile=UI_PROFILE; link=settings['link']; routing=settings['routing']; expected=settings['expected']
     provider=settings['provider']; key=settings['key'] if provider!='ollama' else ''
     judge=settings['judge']; consent=settings['consent']; remember=settings['remember']
     owned={}

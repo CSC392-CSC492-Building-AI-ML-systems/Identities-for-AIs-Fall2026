@@ -20,7 +20,7 @@ Do not duplicate successful main-path tests. In particular, do not make repeated
 
 ## 2. Launch and preflight
 
-Follow the [main walkthrough, section 1](../../TA_WALKTHROUGH.md#1-setup-and-credentials-once) and [README](../../README.md) for Git LFS, installation, local credential generation, optional Qwen binding, judge credential configuration and service startup. No team developer token is needed. The team must supply authorized target and judge API keys privately for live review. No secrets belong in Git, reports or saved requests.
+Follow the [main walkthrough, section 1](../../TA_WALKTHROUGH.md#1-setup-and-credentials-once) and [README](../../README.md) for Git LFS, installation, local credential generation, Qwen binding for live chat, judge credential configuration and service startup. No team developer token is needed. The team must supply authorized target and judge API keys privately for live review. No secrets belong in Git, reports or saved requests.
 
 Optional offline commands (repository root, active Python environment):
 
@@ -70,10 +70,10 @@ CLI equivalent: `python -B system/tools/demo_f7.py` (two fixed scenarios, 15 acc
 | REG-03 | Reference card identity → select an available model such as Llama 3.1 8B | Compliance, governance, evaluation, risk, source and retrieval information where documented |
 | REG-04 | Classifier artifacts → select `random_forest/v3`, `harness/v3`, `lora/v311` in turn → Verify required files and checksums | Required files and hashes pass; each declares the same ten exact identities (below) |
 | REG-05 | Datasets | Registered snapshots, usage/counts, split inventory; separate known and held-out cohorts |
-| REG-06 | Profiles and releases | Exactly four selectable final review profiles, artifact IDs and probe budget; release history if any, not a guarantee of live activation |
+| REG-06 | Profiles and releases | Four final API profiles (Sequential only in live chat), artifact IDs and probe budget; release history if any, not a guarantee of live activation |
 | REG-07 | Add new model | Validation/preview and downloadable configs; see section 9 |
 
-Historical artifacts may also be listed in the registry. Do not interpret their labels as the final selectable methods. In particular older Harness versions include Gemini 3.1 Pro; final Harness V3 does not.
+Historical artifacts may also be listed in the registry. Do not interpret their labels as the final API profiles. In particular older Harness versions include Gemini 3.1 Pro; final Harness V3 does not.
 
 **Final exact identity set (all three final classifiers):** `claude-haiku-4.5`, `claude-sonnet-5.5`, `gemini-3.8-flash`, `gemma3-4b`, `gpt-5.6-luna`, `gpt-5.6-terra`, `llama3.1-8b`, `llama3.2-3b`, `qwen3-8b`, `qwen3.5-9b`.
 
@@ -104,17 +104,17 @@ The team-reported sequential result was 55/60 known correct (91.67%), 17/36 unse
 
 **Authorization:** RF requires at most 6 target requests (ordinary answer + five probes); other methods at most 7; Harness and sequential can invoke the external judge if authorized. Four-profile smoke tests total at most 27 target requests and two judge case invocations. These are logical ceilings, not dollar estimates. Each additional live turn is a separate analysis. Avoid confidential inputs, obtain explicit approval, do not automatically retry failures.
 
-UI → **Settings**. Enter token in sidebar. Choose profile, **Provider routing ID**, expected model (comparison only), and actual provider and route. The registered route can be used or overridden. Google, OpenAI, Anthropic and local Ollama are supported target transports, subject to access. For example, if authorized, use expected `gemini-3.8-flash`, Google and route `gemini-3.8-flash`. For keyless local testing use a running Ollama server with an installed model such as `llama3.1:8b`; verify route locally. Cloud credentials are entered in Target API key, not the sidebar. Authorize target costs and, if appropriate, judge transfer/costs. Save chat settings.
+UI → **Settings**. Enter token in sidebar. Sequential is fixed in chat. Choose **Provider routing ID**, expected model (comparison only), and actual provider and route. The registered route can be used or overridden. Google, OpenAI, Anthropic and local Ollama are supported target transports, subject to access. For example, if authorized, use expected `gemini-3.8-flash`, Google and route `gemini-3.8-flash`. For keyless local testing use a running Ollama server with an installed model such as `llama3.1:8b`; verify route locally. Cloud credentials are entered in Target API key, not the sidebar. Authorize target costs and judge transfer/costs. Save chat settings.
 
 | ID | Action | Expected evidence |
 |---|---|---|
-| SET-01 | Inspect fingerprinting selector and supported/unsupported expected labels | Four profiles only; unsupported identities explicitly marked but remain selectable for open-set experiments |
+| SET-01 | Inspect fixed sequential label and supported/unsupported expected labels | No standalone selector; unsupported identities explicitly marked but remain selectable for open-set experiments |
 | SET-02 | Change unsaved settings and navigate away; return and save | Drafts/saved settings behave separately; only Save changes new jobs; settings persist within session |
 | SET-03 | Change target or method | Renew authorization before new requests; judge consent required for judge-enabled profiles |
 | SET-04 | Try sending without a local token; then enter valid token | Submission blocked without token; valid token allows authorized operation |
 | SET-05 | Clear saved settings and credentials, or replace token in a disposable session | Private session data/consent cleared; no automatic deletion of stored jobs |
 
-Use `Explain recursion in two sentences.` as the ordinary prompt for each profile. Open each completed response's **Model cards** and identification evidence. Record operational success independently from candidate correctness.
+Use `Explain recursion in two sentences.` as the ordinary prompt. LIVE-01–03 are authenticated API client tests (see main walkthrough section 8 or section 8.3 below); LIVE-04–06 use Sequential in chat. Inspect stored API results or the UI Model cards for chat turns. Record operational success independently from candidate correctness.
 
 | ID | Profile (API ID) | Expected execution |
 |---|---|---|
@@ -141,7 +141,7 @@ Standalone RF and LoRA retain their own thresholds (0.26 and 0.80 respectively).
 
 ## 6. Chat experience and response controls
 
-Use the same live turns above to minimize cost. Check browser-specific features manually; mocks cannot certify actual rendering or clipboard behavior.
+Use the sequential UI turns above to minimize cost. Check browser-specific features manually; mocks cannot certify actual rendering or clipboard behavior.
 
 | ID | Action | Expected evidence |
 |---|---|---|

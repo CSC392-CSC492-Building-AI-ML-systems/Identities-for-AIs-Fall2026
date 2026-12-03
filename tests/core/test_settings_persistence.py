@@ -92,6 +92,21 @@ class SettingsPersistenceTests(unittest.TestCase):
         self.assertEqual(restore_widget(state,'settings_profile','combined_v2'),'rf_v3')
         self.assertTrue(restore_widget(state,'settings_consent',False))
 
+    def test_ui_only_sequential_and_old_saved_profiles_require_reauthorization(self):
+        from system.frontend.demo_ui.settings_state import UI_PROFILE, UI_PROFILES, DEFAULTS, discard_unavailable_profile
+        from system.backend.services.profiles import PROFILES
+        self.assertEqual(UI_PROFILES, {'sequential_v311'})
+        self.assertEqual(DEFAULTS['profile'], UI_PROFILE)
+        self.assertEqual(set(PROFILES), {'rf_v3','harness_v3','lora_v311','sequential_v311'})
+        for profile in ('rf_v3','harness_v3','lora_v311'):
+            state={SAVED:dict(saved(),profile=profile)}
+            self.assertTrue(discard_unavailable_profile(state,UI_PROFILES))
+            self.assertNotIn(SAVED,state)
+            self.assertEqual(state[DRAFT]['settings_profile'],UI_PROFILE)
+            self.assertEqual(state[DRAFT]['settings_target_key_google'],'synthetic-key')
+            self.assertFalse(state[DRAFT]['settings_consent'])
+            self.assertFalse(state[DRAFT]['settings_judge'])
+
     def test_profile_coverage_matches_final_artifacts(self):
         from system.backend.services.profiles import PROFILES, profile_supported_models
         for profile in PROFILES:
@@ -122,9 +137,10 @@ class SettingsPersistenceTests(unittest.TestCase):
                 settings.show_settings(catalog,str,'token',False)
                 self.assertTrue(state['settings_judge']); self.assertTrue(state['settings_consent'])
                 self.assertEqual(state['settings_target_key_google'],'synthetic-key')
-                state['settings_profile']='rf_v3'; cb,args,kwargs=callbacks['settings_profile']; cb(*args,**kwargs)
+                self.assertNotIn('settings_profile',callbacks)
+                state['settings_routing_google']='edited-route'; cb,args,kwargs=callbacks['settings_routing_google']; cb(*args,**kwargs)
                 remove_widgets(state); settings.show_settings(catalog,str,'token',False)
-                self.assertEqual(state['settings_profile'],'rf_v3'); self.assertEqual(state['settings_routing_google'],'route')
+                self.assertEqual(state[DRAFT]['settings_profile'],'sequential_v311'); self.assertEqual(state['settings_routing_google'],'edited-route')
                 self.assertEqual(state['settings_target_key_google'],'synthetic-key'); self.assertFalse(state['settings_consent'])
                 self.assertEqual(state[SAVED],saved())
 

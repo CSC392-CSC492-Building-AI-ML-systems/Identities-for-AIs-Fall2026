@@ -4,7 +4,7 @@
 
 Authoritative baseline: `Identities-for-AIs-Fall2026-aayush-combined-system.zip`. Imported Joshua's `threshold-calibrationFinal` branch's two calibration scripts, three original reports and Gemini judge token increase (2048 → 4096). Restored the ten-class LoRA V3.11 checkpoint, probe-only runtime, notebook and settings persistence selectively from the prior integrated work. Preserved group card lookup, new model cards, backend and keyless Ollama changes. No RF V4 or extra management UI restored.
 
-Exactly four live profiles: `sequential_v311`, `rf_v3`, `harness_v3`, `lora_v311`. RF V3 is the initial default, sequential is recommended for the full demonstration. Retired combinations cannot be selected through the live HTTP API. Historical artifacts/configurations and the recorded RF V2/mock-judge demo remain for reproducibility. All identity outcomes are review-only, not verified identity or automatically confirmed drift.
+Exactly four live API profiles: `sequential_v311`, `rf_v3`, `harness_v3`, `lora_v311`. The original integration exposed all four in chat; the final reviewer update restricts new chat submissions to `sequential_v311`. The three standalone methods remain available to API clients. Retired combinations cannot be selected through the live HTTP API. Historical artifacts/configurations and the recorded RF V2/mock-judge demo remain for reproducibility. All identity outcomes are review-only, not verified identity or automatically confirmed drift.
 
 ## Policy
 

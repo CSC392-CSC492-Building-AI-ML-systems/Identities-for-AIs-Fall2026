@@ -7,7 +7,9 @@ import hashlib
 
 DRAFT = 'chat_settings_draft'
 SAVED = 'saved_chat_settings'
-DEFAULTS = {'profile':'rf_v3','link':'Provider routing ID','routing':'','expected':None,
+UI_PROFILE = 'sequential_v311'
+UI_PROFILES = frozenset({UI_PROFILE})
+DEFAULTS = {'profile':UI_PROFILE,'link':'Provider routing ID','routing':'','expected':None,
             'provider':'openai','key':'','judge':False,'consent':False,'remember':True}
 
 
@@ -47,7 +49,7 @@ def discard_unavailable_profile(state, available):
     if not saved or saved['profile'] in available: return False
     data=draft(state)
     if data.get('settings_profile') not in available:
-        data['settings_profile']=DEFAULTS['profile']
+        data['settings_profile']=UI_PROFILE if UI_PROFILE in available else next(iter(sorted(available)))
     state.pop(SAVED,None)
     reset_authorization(state)
     return True

@@ -8,7 +8,7 @@ Companies deploy chatbots built on models like Llama, Gemini, Claude or GPT, and
 
 The system fingerprints a target using five or six independent, fixed probes. The normal chatbot response and conversation history are not classifier inputs. Results are candidate identities, not confirmed attribution or confirmed drift; the expected model is never updated automatically.
 
-The live Settings menu offers exactly four profiles:
+The live chat UI uses **Sequential — RF → Harness → LoRA** exclusively. The authenticated live-job API retains all four profiles for individual classifier evaluation:
 
 | Profile | Method | Additional target probes | Requirements |
 |---|---|---:|---|
@@ -25,13 +25,13 @@ Joshua's saved first-pass exploratory comparison reports 55/60 known correct, 17
 
 ## Current prototype
 
-RF V3 is the initial default for easy setup; select the sequential profile for the full demonstration after installing LoRA and enabling the real judge. Historical configurations and the credential-free recorded RF V2 demonstration remain research-only. Stage 1 is deferred. No new management pages are introduced.
+Sequential is fixed for new chat submissions. Standalone RF, Harness and LoRA remain available through authenticated client calls; the registry lists all four API profiles. Historical configurations and the credential-free recorded RF V2 demonstration remain research-only. Stage 1 is deferred. No new management pages are introduced.
 
 ## TA marking guide
 
 Start with [TA_WALKTHROUGH.md](TA_WALKTHROUGH.md) for the recommended review sequence, exact UI inputs, representative API commands and expected results. This README is the installation and troubleshooting reference. The [optional advanced testing guide](system/docs/TA_ADVANCED_TESTING.md) provides comprehensive API, developer lifecycle, and regression/source evidence; there is no need to perform every test or retrain any model for marking.
 
-For the **full four-profile review**, complete Quick start steps 1–2, both optional Harness and LoRA setup sections, then use the combined three-terminal startup blocks in the TA walkthrough (or steps 3–5 with the appropriate flags and judge configuration). Step 6 explains the basic chat setup; the walkthrough specifies the review scenarios. The team provides authorized provider keys and accessible routing IDs privately; reviewers generate their own local developer token and encryption key. No credentials are stored in these instructions. For an offline-only review, use the short route below.
+For **live chat review**, complete Quick start steps 1–2 and the LoRA setup section before starting all three services in steps 3–5. Configure the real judge in terminal 2. Standalone tests use the client calls in the walkthrough; no profile selector is provided in chat. Step 6 explains the basic chat setup; the walkthrough specifies the review scenarios. The team provides authorized provider keys and accessible routing IDs privately; reviewers generate their own local developer token and encryption key. No credentials are stored in these instructions. For an offline-only review, use the short route below.
 
 ## Reviewer quick start (no credentials or GPU)
 
@@ -42,7 +42,7 @@ For the fastest evaluation, use the recorded offline demonstration. It runs an a
 3. Open <http://127.0.0.1:8501>, choose **Offline demonstration**, and select the recorded Claude Haiku 4.5 / BK4 / sample 0 trace.
 4. Run once with Claude Haiku 4.5 as the expected model (match) and once with Llama 3.1 8B (potential mismatch). Inspect the candidate evidence and model cards.
 
-For real identification, follow all six live startup steps below. For the primary sequential method, also complete **both** optional Harness and LoRA sections before starting the services. See the [final acceptance checklist and reviewer access plan](system/docs/FINAL_ACCEPTANCE.md) for the four-profile test matrix and deployment boundaries.
+For real live chat, follow all six live startup steps below, including the LoRA setup section and judge configuration. For offline-only review, do not download the Qwen base or configure provider keys. See the [final acceptance checklist and reviewer access plan](system/docs/FINAL_ACCEPTANCE.md) for the four-profile test matrix and deployment boundaries.
 
 ## Repository layout
 
@@ -52,7 +52,7 @@ For real identification, follow all six live startup steps below. For the primar
 
 ## Quick start — run the UI from a fresh checkout (Windows PowerShell)
 
-Run these commands from the **repository root** (the folder containing this README, `system/`, `cards/`, and `tests/`). Use three terminals in the same checkout. Python **3.11 or 3.12 (64-bit)** is recommended for the live dependencies. For the basic RF UI, no GPU or large model download is needed.
+Run these commands from the **repository root** (the folder containing this README, `system/`, `cards/`, and `tests/`). Use three terminals in the same checkout. Python **3.11 or 3.12 (64-bit)** is recommended for the live dependencies. The credential-free offline demonstration and RF-only API client tests require no Qwen base download or GPU. Full live chat requires the local LoRA runtime and judge setup.
 
 ### 1. Pull the branch and install dependencies (once)
 
@@ -65,7 +65,7 @@ git lfs pull
 git lfs ls-files
 ```
 
-Confirm that the adapter appears in the LFS listing and that the local file is the actual large weights file, not a tiny text pointer. If you extracted a complete ZIP containing the actual weights, skip all four Git commands. After installing the Python dependencies below, run `python -B system/tools/check_lora_v311.py` to check the adapter's integrity. The separate Qwen base download is only needed for actual LoRA/sequential inference; see the optional setup section.
+Confirm that the adapter appears in the LFS listing and that the local file is the actual large weights file, not a tiny text pointer. If you extracted a complete ZIP containing the actual weights, skip all four Git commands. After installing the Python dependencies below, run `python -B system/tools/check_lora_v311.py` to check the adapter's integrity. The separate Qwen base download is required for live chat and standalone LoRA inference; see the LoRA setup section. Metadata-only checkpoint inspection and the core offline suite do not require Torch.
 
 ```powershell
 python --version
@@ -94,14 +94,17 @@ Copy the **development token** printed by the first command and save it privatel
 | Local development bearer token | Authenticates to your own local backend | Sidebar password field in the UI |
 | `system/.local/dev_job.key` | Encrypts local queued jobs and credentials | Loaded into `SYSTEM_JOB_FERNET_KEY` in API and worker terminals |
 | Target provider API key | Authorizes requests to the target model | Settings → Target API key |
-| Optional `GEMINI_API_KEY` | Authorizes the separate Harness judge | Worker terminal only |
+| `GEMINI_API_KEY` (required for live chat) | Authorizes the separate Harness judge | Worker terminal only |
 
 **Can teammates use my developer token?** Not on a fresh checkout: the backend accepts only tokens whose hashes are registered in its own `system/.local/dev_users.json`. That file and the encryption key are ignored by Git. Each teammate should generate their own token and encryption key. A token would work on another backend only if that backend has the matching registration; do not share credentials or copy another person's `.local` directory. Rerunning the auth command with the same username rotates its token; restart the API afterward. Never delete or replace an encryption key while keeping its existing encrypted database. Do not commit keys, token files, or local databases.
 
 ### 3. Start the API (terminal 1)
 
+For live chat, first complete **LoRA V3.11 setup (required for live chat)** below, then start the services. Set the enable flag in every service terminal, including the API. Environment variables do not propagate to services already running. Restart all three after enabling LoRA.
+
 ```powershell
 .\.venv-lora\Scripts\Activate.ps1
+$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'
 $env:SYSTEM_JOB_FERNET_KEY = (Get-Content system/.local/dev_job.key -Raw).Trim()
 python -m uvicorn system.backend.app:app --host 127.0.0.1 --port 8000
 ```
@@ -114,11 +117,14 @@ Open a new PowerShell terminal at the repository root:
 
 ```powershell
 .\.venv-lora\Scripts\Activate.ps1
+$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'
 $env:SYSTEM_JOB_FERNET_KEY = (Get-Content system/.local/dev_job.key -Raw).Trim()
-python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Authorized Gemini judge API key" -AsSecureString)).Password
+python -B system/tools/check_live_profiles.py --profile sequential_v311 --allow-live-judge
+python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1 --allow-live-judge
 ```
 
-Leave it running. A quiet terminal while no jobs are queued is normal. The API and worker must share the same encryption key and database (default `system/.local/jobs.sqlite3`). Do not start multiple workers for this quick start. This command supports RF V3. Real Harness and sequential jobs require the explicit judge setup below. Before opening the UI, run `python -B system/tools/check_live_profiles.py --profile rf_v3` in a separate active terminal and check for `"ready": true` and `"category": "READY"`.
+Run the preflight first and proceed only when it reports `READY`. Leave the worker running. A quiet terminal while no jobs are queued is normal. The API and worker must share the same encryption key and database (default `system/.local/jobs.sqlite3`). Do not start multiple workers for this quick start. The configured worker supports all four API profiles; the chat always submits `sequential_v311`. For standalone RF-only client testing without the judge or LoRA runtime, omit the LoRA flags and judge setup/consent and use the RF profile through the API, not the chat.
 
 ### 5. Start the frontend (terminal 3)
 
@@ -126,6 +132,7 @@ Open a third PowerShell terminal at the repository root:
 
 ```powershell
 .\.venv-lora\Scripts\Activate.ps1
+$env:SYSTEM_ENABLE_EXPERIMENTAL_LORA = '1'
 python -m streamlit run system/frontend/demo_ui/app.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false
 ```
 
@@ -135,10 +142,10 @@ Open **<http://127.0.0.1:8501>** in your browser. Keep all three services local;
 
 1. Paste your generated **Local development bearer token** into the sidebar password field (not a provider API key).
 2. Open **Settings** in the sidebar.
-3. Select **Random Forest V3** under **Fingerprinting method and version**. RF is the simplest first test and needs no external judge.
+3. Under **Fingerprinting**, verify the fixed **Sequential — RF → Harness → LoRA** label. There is no live-chat method selector; standalone evaluation uses the API.
 4. Under **Target connection**, choose **Provider routing ID**, select the **Expected underlying model**, and use its registered route if valid for your account. Otherwise, choose your actual target provider and enter the exact available provider routing ID. The expectation is a comparison baseline, not a verified target identity.
 5. For a cloud target (OpenAI, Anthropic or Google), enter your own authorized **Target API key**. A developer token is not a substitute for it.
-6. Check **I authorize the target requests and associated costs**. Optionally enable recent chat context. Leave external judge authorization off for the RF-only test.
+6. Check **I authorize the target requests and associated costs**. Optionally enable recent chat context. Also authorize external judge calls and transfer of probe responses/reference examples. The judge may incur costs; consent is required even if RF exits early.
 7. Click **Save chat settings** and return to **Chat / live analysis**.
 8. Submit a short non-confidential message, e.g. `Explain recursion in two sentences.` The original response appears independently of fingerprinting. Click **Model cards** beneath any reply to open that turn’s expected and candidate cards, differences and available diagnostic evidence. Close the popup to continue chatting. Earlier replies retain their own card snapshots. Assistant replies render native Markdown (headings, lists, code, tables, and dollar-delimited math) with raw HTML disabled. Replies containing a Markdown image opener are conservatively displayed as plain text to avoid remote image loads. User prompts, card fields, and probe evidence remain plain text. The **Copy response** control copies the exact original answer, including its Markdown source, to your browser clipboard; if clipboard access is blocked, select the reply text manually.
 
@@ -146,7 +153,7 @@ Open **<http://127.0.0.1:8501>** in your browser. Keep all three services local;
 
 If updating from an earlier version, stop and restart **all three services** using the above commands. The backend adds nullable progress and sanitized provider-error columns to the existing SQLite table automatically; no database deletion or credential regeneration is needed. No new dependencies are required. Actual browser rendering, clipboard permissions and real live requests still need local acceptance testing.
 
-RF uses up to one ordinary target request plus five independent probes; six-probe profiles use up to seven target requests, excluding any external judge calls. Cloud requests may incur charges. Settings persist within the browser session, not across all browser restarts. Changes to the target or classifier require renewed authorization. All candidates, including `unseen`, remain experimental or review-only.
+RF uses up to one ordinary target request plus five independent probes; six-probe profiles use up to seven target requests, excluding any external judge calls. Cloud requests may incur charges. Settings persist during in-app navigation, but reloading the browser tab (including reconnecting to a new Streamlit session) may clear them. Re-enter the developer token, target key and consent if needed. Job history remains on the backend; retrieve an existing job by ID rather than resubmitting it. Secrets and consent are not persisted in browser storage. Changes to the target or classifier require renewed authorization. All candidates, including `unseen`, remain experimental or review-only.
 
 For this first live test, use a cloud target you are authorized to access or a locally running Ollama model with its exact routing ID. Ollama does not require a target API key.
 
@@ -160,7 +167,7 @@ You can also run the offline acceptance check:
 python -B system/tools/demo_f7.py
 ```
 
-### Optional: enable real Agentic Harness
+### Real Agentic Harness judge setup (required for live chat)
 
 Use your own authorized Gemini judge key (separate from the target key). Stop the worker with Ctrl+C. In terminal 2, keeping the same environment and Fernet key, enter the judge key privately and restart:
 
@@ -170,11 +177,11 @@ python -B system/tools/check_live_profiles.py --profile harness_v3 --allow-live-
 python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1 --allow-live-judge
 ```
 
-Then select **Agentic Harness V3** (or the sequential profile once LoRA is also configured) in Settings, explicitly authorize external judge calls/transfer of probe responses and reference examples, and save. A mock judge deliberately abstains; it does not provide real identification. The full three-method profile requires real Harness consent. Additional judge costs may apply. Do not use confidential data.
+The full live-chat startup in steps 3–5 already includes the judge settings. In Settings authorize external judge calls/transfer of probe responses and reference examples, then save. Standalone Harness uses `fingerprint_profile: "harness_v3"` in the authenticated API with `allow_live_judge: true`. A mock judge deliberately abstains; it does not provide real identification. The full three-method profile requires real Harness consent. Additional judge costs may apply. Do not use confidential data.
 
-### Optional: enable LoRA V3.11 and sequential identification
+### LoRA V3.11 setup (required for live chat)
 
-The adapter is in the branch; the Qwen base model is not. If you do not need LoRA, skip this section. The local model requires several GB of storage and substantial memory (GPU optional). Stop all three services before setup. In the active environment:
+The adapter is in the branch; the Qwen base model is not. Skip this section only for offline replay or standalone non-LoRA API testing. The local model requires several GB of storage and substantial memory (GPU optional). Stop all three services before setup. In the active environment:
 
 ```powershell
 python -m pip install -r system/requirements-lora-v311.txt
@@ -190,7 +197,7 @@ python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwe
 python -B system/tools/check_lora_v311.py --base-revision $revision --bind
 ```
 
-If the artifact is already bound locally, use `python -B system/tools/check_lora_v311.py --smoke` instead. Proceed only after real inference passes. Binding modifies local artifact metadata; do not commit a different base revision as a team release without review.
+If the artifact is already bound locally, use `python -B system/tools/check_lora_v311.py --smoke` instead. `bound: true` means a revision is pinned in the manifest; `inference_tested: true` means this invocation also performed a local inference check. A bare bundle check on an unbound checkout legitimately reports `bound: false`. Proceed only after real inference passes. Transformers may report `score.weight | MISSING` when loading the base model. The trained adapter supplies that head; the runtime explicitly compares every loaded adapter tensor against the checkpoint and prints confirmation only after verification succeeds. Do not suppress unexpected warnings or retrain to remove this expected one. An unauthenticated Hugging Face download warning is not a failure if the download completes; an authorized HF token is optional for improved limits. Binding modifies local artifact metadata; do not commit a different base revision as a team release without review.
 
 In **each of the three service terminals**, before restarting the commands in steps 3–5:
 
@@ -206,11 +213,11 @@ python -B system/tools/check_live_profiles.py --profile lora_v311
 python -B system/tools/check_live_profiles.py --profile sequential_v311 --allow-live-judge
 ```
 
-Then choose **LoRA V3.11** or **Sequential — RF → Harness → LoRA** in Settings. The latter requires real Harness worker setup and judge consent as above; it may stop after RF without invoking the judge or loading LoRA. Run the sequential preflight first to verify all three methods. See [LoRA setup](system/docs/LORA_V311.md) and [final integration](system/docs/FINAL_SEQUENTIAL_INTEGRATION.md).
+Then use the fixed **Sequential — RF → Harness → LoRA** in Settings. It requires real Harness worker setup and judge consent as above; it may stop after RF without invoking the judge or loading LoRA. Standalone LoRA remains an API client profile. Run the sequential preflight first to verify all three methods. See [LoRA setup](system/docs/LORA_V311.md) and [final integration](system/docs/FINAL_SEQUENTIAL_INTEGRATION.md).
 
 ### Everyday startup and troubleshooting
 
-After the first setup, simply repeat steps 3–6 (and any optional environment settings) in three terminals. No dependency reinstall, token regeneration or base model download is needed unless the environment changes. Stop services with Ctrl+C before pulling updates, and preserve your `.local` directory and locally bound LoRA manifest.
+After the first setup, simply repeat steps 3–6 (including the required LoRA and judge environment settings for live chat) in three terminals. No dependency reinstall, token regeneration or base model download is needed unless the environment changes. Stop services with Ctrl+C before pulling updates, and preserve your `.local` directory and locally bound LoRA manifest.
 
 | Problem | Check |
 |---|---|
@@ -219,7 +226,7 @@ After the first setup, simply repeat steps 3–6 (and any optional environment s
 | Job remains queued | Confirm the Stage 2 worker is running from the same checkout, with the same DB and key. |
 | Classifier profile unavailable | Run `python -B system/tools/check_live_profiles.py --profile rf_v3` (substitute the desired profile ID); restart all services. |
 | Harness judge unavailable | Worker requires `--allow-live-judge`, judge credential and frontend consent. |
-| LoRA or sequential profile fails to load | Complete binding and set `SYSTEM_ENABLE_EXPERIMENTAL_LORA` in all three terminals; run the corresponding profile preflight. The options may be visible before they are ready. |
+| LoRA or sequential profile fails to load | Complete binding and set `SYSTEM_ENABLE_EXPERIMENTAL_LORA` in all three terminals; run the corresponding profile preflight. Sequential chat may be visible before its dependencies are ready. If the API was launched before setting the flag, stop and restart it with the flag too. |
 | Provider request fails | Check provider key, routing ID, permissions and quota. Do not automatically resubmit a potentially billable job. |
 
 Optional automated checks (no provider calls):
@@ -233,10 +240,11 @@ For the full core suite, use `python system/run.py test`; `--research` runs the 
 
 ## Quick start on macOS / Linux
 
-Same steps as above, with bash/zsh commands. Python 3.11 or 3.12 is recommended. For Git checkouts run the same four Git LFS/pull commands from step 1 before checking artifacts. Use `python -m pip` so packages go into the active environment.
+Same steps as above, with bash/zsh commands. Check `python3 --version` first; the system Python may be 3.9. Use Python 3.11 or 3.12 (64-bit); Python 3.12 is recommended on macOS. On macOS with Homebrew, if necessary run `brew install python@3.12`, then use `python3.12 --version`. Apple Silicon was tested by a team member; Intel macOS full LoRA is unverified and compatible Torch wheels may be unavailable for the chosen versions. If the LoRA dependency installation or smoke test fails on Intel, use offline replay/standalone RF or Harness API tests, or a supported team machine for the full sequential review. For Git checkouts run the same four Git LFS/pull commands from step 1 before checking artifacts. Use `python -m pip` so packages go into the active environment.
 
 ```bash
-python3 -m venv .venv-mac
+python3 --version
+python3.12 -m venv .venv-mac
 source .venv-mac/bin/activate
 python -m pip install -r system/requirements-integrated.txt -r system/requirements-backend.txt -r system/frontend/demo_ui/requirements.txt
 python -B system/tools/demo_f7.py        # offline check, should end with "passed": true
@@ -244,14 +252,47 @@ python -B system/tools/demo_f7.py        # offline check, should end with "passe
 
 Credentials (once): `python -m system.backend.security.setup_dev_auth --user developer` and `python -m system.backend.security.setup_dev_crypto`.
 
-In each of the three terminals, start with:
+Use the same environment name in every terminal. On Linux, use an available Python 3.11/3.12 interpreter to create the environment. For live chat, install and bind LoRA from the activated environment before launching the services (skip for offline-only or standalone non-LoRA API tests):
+
+```bash
+python -m pip install -r system/requirements-lora-v311.txt
+python -m pip check
+revision=8faed761d45a263340a0528343f099c05c9a4323
+python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-1.5B', revision='$revision', allow_patterns=['*.json','*.safetensors','*.txt'])"
+python -B system/tools/check_lora_v311.py --base-revision "$revision" --bind
+```
+
+For an already bound checkout run `python -B system/tools/check_lora_v311.py --smoke` instead of downloading/binding. Start the three services from the same checkout, one terminal per block. Run the commands one at a time; stop if preflight fails.
+
+**Terminal 1 — API**
 
 ```bash
 source .venv-mac/bin/activate
-export SYSTEM_JOB_FERNET_KEY="$(cat system/.local/dev_job.key)"   # API and worker terminals
+export SYSTEM_ENABLE_EXPERIMENTAL_LORA=1
+export SYSTEM_JOB_FERNET_KEY="$(cat system/.local/dev_job.key)"
+python -m uvicorn system.backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-Then run the same `python -m uvicorn`, `python -B -m system.backend.worker`, and `python -m streamlit` commands as in steps 3 to 5 (do not copy the PowerShell activation or `$env:` lines). For LoRA, use `export SYSTEM_ENABLE_EXPERIMENTAL_LORA=1` in each service terminal, `revision=8faed761d45a263340a0528343f099c05c9a4323` and `python -B system/tools/check_lora_v311.py --base-revision "$revision" --bind`; the snapshot download command in the Windows section also works with bash variable expansion. To verify the sequential profile use the same preflight command in the configured judge terminal. For a free live test, choose Ollama in Settings (no target key needed) with a local model such as `llama3.1:8b`. To enter the Gemini judge key privately: `read -s GEMINI_API_KEY && export GEMINI_API_KEY`.
+**Terminal 2 — worker**
+
+```bash
+source .venv-mac/bin/activate
+export SYSTEM_ENABLE_EXPERIMENTAL_LORA=1
+export SYSTEM_JOB_FERNET_KEY="$(cat system/.local/dev_job.key)"
+export GEMINI_API_KEY="$(python -c 'import getpass; print(getpass.getpass("Authorized Gemini judge API key: "))')"
+python -B system/tools/check_live_profiles.py --profile sequential_v311 --allow-live-judge
+python -B -m system.backend.worker --kind stage2 --loop --poll-seconds 1 --allow-live-judge
+```
+
+**Terminal 3 — frontend**
+
+```bash
+source .venv-mac/bin/activate
+export SYSTEM_ENABLE_EXPERIMENTAL_LORA=1
+python -m streamlit run system/frontend/demo_ui/app.py --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false
+```
+
+For offline-only review, start only the frontend (no flag needed). For standalone RF-only API tests, the API and worker can start without the LoRA flag or judge credentials/consent. For full live chat, all three services must be restarted after enabling LoRA, including terminal 1. Use the same Settings workflow in step 6 and the cross-platform API examples in the TA walkthrough. The optional standalone local Ollama target has no target key, but sequential chat still requires authorized judge access.
 
 ## Add a new model
 

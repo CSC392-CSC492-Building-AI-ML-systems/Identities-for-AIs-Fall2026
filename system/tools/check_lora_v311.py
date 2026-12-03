@@ -25,7 +25,9 @@ def check(root, revision=None, *, bind=False, smoke=False):
     ident=LoRAProbeIdentifier(m)
     result={'artifact_id':m.artifact_id,'bundle_integrity':True,'head':head,'labels':list(ident.labels),
             'probe_ids':[q.probe_id for q in ident.required_probes()],'base_revision':m.options.get('base_model_revision'),
-            'training_revision_confirmed':False,'inference_tested':False,'bound':False,'external_api_calls':0}
+            'training_revision_confirmed':False,'inference_tested':False,
+            'bound':bool(re.fullmatch('[0-9a-f]{40}',str(m.options.get('base_model_revision') or ''))),
+            'external_api_calls':0}
     if bind or smoke or revision is not None:
         rev=revision or m.options.get('base_model_revision')
         if not re.fullmatch('[0-9a-fA-F]{40}',str(rev or '')):raise ValueError('Supply an exact 40-character cached base-model commit')

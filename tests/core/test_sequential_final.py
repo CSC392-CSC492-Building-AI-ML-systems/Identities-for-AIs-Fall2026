@@ -86,6 +86,20 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(data['selected']['policy'],'final_gate')
         self.assertTrue(any(r.kind=='Threshold evaluation' for r in discover_reports(ROOT/'reports')[0]))
 
+    def test_bundle_report_bound_is_persisted_revision_not_smoke(self):
+        from system.tools import check_lora_v311 as check
+        reg=ArtifactRegistry(ROOT,ModelCatalog.from_file(ROOT/'catalog/models.json'))
+        m=reg.get('lora/v311')
+        for revision in (None,'a'*40):
+            with self.subTest(revision=revision):
+                artifact=replace(m,options={**m.options,'base_model_revision':revision})
+                with patch.object(check.a,'existing',return_value=SimpleNamespace(get=lambda _: artifact)):
+                    result=check.check(ROOT)
+                self.assertEqual(result['bound'],revision is not None)
+                self.assertEqual(result['base_revision'],revision)
+                self.assertFalse(result['inference_tested'])
+                self.assertTrue(result['bundle_integrity'])
+
     def test_google_judge_token_limit(self):
         from system.fingerprinting.adapters.judge_transport import call_judge, JudgeDiagnosticError
         import httpx

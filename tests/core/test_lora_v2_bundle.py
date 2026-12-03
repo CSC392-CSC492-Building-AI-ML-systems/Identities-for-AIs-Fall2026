@@ -37,7 +37,7 @@ class TestLoRAV2Bundle(unittest.TestCase):
         cfg=json.loads((manifest.directory/'adapter_config.json').read_text())
         self.assertEqual(cfg['base_model_name_or_path'],manifest.options['base_model'])
         self.assertEqual(cfg['task_type'],'SEQ_CLS')
-        with safe_open(manifest.directory/'adapter_model.safetensors',framework='pt',device='cpu') as f:
+        with safe_open(manifest.directory/'adapter_model.safetensors',framework='numpy',device='cpu') as f:
             self.assertEqual(list(f.get_slice('base_model.model.score.weight').get_shape()),[5,896])
 
     def test_unconfirmed_mapping_does_not_assign_a_model_name(self):
