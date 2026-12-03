@@ -48,6 +48,33 @@ For real identification, follow all six live startup steps below. For the primar
 
 Run these commands from the **repository root** (the folder containing this README, `system/`, `cards/`, and `tests/`). Use three terminals in the same checkout. Python **3.11 or 3.12 (64-bit)** is recommended for the live dependencies. For the basic RF UI, no GPU or large model download is needed.
 
+### Git LFS — Required model artifacts
+
+This repository uses Git Large File Storage (Git LFS) to store
+trained model weights that exceed GitHub's standard file size limit.
+
+Ensure Git LFS is installed before setting up the project.
+If necessary, download it from https://git-lfs.com/.
+
+From the repository root, run:
+
+```powershell
+git lfs install
+git pull
+git lfs pull
+git lfs ls-files
+```
+
+This downloads the trained LoRA V3.11 adapter weights.
+Without Git LFS, the repository may contain only a pointer
+file rather than the actual trained model.
+
+The adapter can be found at:
+
+`system/models/lora/v311/adapter_model.safetensors`
+
+No model retraining is required.
+
 ### 1. Pull the branch and install dependencies (once)
 
 After cloning the repository and switching to the shared branch, open PowerShell in the repository root. If you extracted the complete ZIP instead, skip `git pull` (and any Git LFS commands); use the extracted folder containing this README. If the team stores the adapter with Git LFS, run `git lfs pull` before the preflights.
