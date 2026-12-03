@@ -7,7 +7,7 @@ from system.frontend.demo_ui.style import heatmap_style
 from system.frontend.demo_ui.backend import DemoAPI, DemoAPIError
 from system.frontend.demo_ui.research_data import (
     discover_reports, obj, seq, percent, count, number, matrix_data, model_rows,
-    family_rows, budget_rows, selection_rows, paired_rows, diagnostic_projection, job_elapsed)
+    family_rows, budget_rows, selection_rows, paired_rows, diagnostic_projection, job_elapsed, selected_first_pass)
 
 
 def table(rows, rates=()):
@@ -177,19 +177,19 @@ def show_research(root: Path,catalog,token):
     st.header('Research dashboard')
     st.caption('Read-only historical evaluation evidence. No training, publication, or target/judge calls. Separate from the chatbot.')
     reports, issues=discover_reports(root/'reports')
-    with st.expander('Default live-review profile (configuration snapshot)'):
+    with st.expander('Sequential live-review profile (configuration snapshot)'):
         st.caption('Reads the shipped YAML only, not the running worker. A selected method is not necessarily validated or executing; Harness requires a real authorized judge to produce real candidates.')
         try:
-            profile=yaml.safe_load((root/'config/experiments/live_stage2_review.yaml').read_text(encoding='utf-8'))
+            profile=yaml.safe_load((root/'config/experiments/live_sequential_v311.yaml').read_text(encoding='utf-8'))
             st.write('Stage 1 enabled:',str(obj(obj(profile).get('stage1')).get('enabled','Unavailable')))
-            table([{'Adapter':obj(m).get('adapter'),'Artifact':obj(m).get('artifact')} for m in seq(obj(obj(profile).get('stage2')).get('methods'))])
+            table([{'Adapter':obj(m).get('adapter'),'Artifact':obj(m).get('artifact'),'Threshold':obj(m).get('threshold')} for m in seq(obj(obj(profile).get('stage2')).get('methods'))])
         except (OSError,ValueError,yaml.YAMLError):
             st.info('Default profile unavailable.')
     st.caption(f'{len(reports)} supported local reports • Reports are snapshots, not verified current runtime results.')
     sections=['Evaluation and models','Query optimization','Release comparisons','Dataset provenance','Diagnostics','Experiment history']
     section=st.radio('Research section',sections,horizontal=True,key='research_section')
     groups={'Evaluation and models':['Open-set evaluation','Panel evaluation','Historical evaluation','Stage 1 historical study','Legacy RF export'],
-            'Query optimization':['Query selection','Panel evaluation'],'Release comparisons':['Release comparison'],
+            'Query optimization':['Query selection','Panel evaluation'],'Release comparisons':['Release comparison','Threshold evaluation'],
             'Dataset provenance':['Dataset audit','Reference overlap'],'Diagnostics':['Harness validation','Offline diagnostics'],
             'Experiment history':list({r.kind for r in reports})}
     matching=[r for r in reports if r.kind in groups[section]]
@@ -221,6 +221,14 @@ def show_research(root: Path,catalog,token):
             elif r.kind=='Panel evaluation': panel(d,catalog,key)
             elif r.kind=='Query selection': selection(d,key)
             elif r.kind=='Release comparison': release(d,catalog,key)
+            elif r.kind=='Threshold evaluation':
+                choice=selected_first_pass(d); m=choice['metrics']
+                st.warning('Team-reported exploratory first-pass comparison selected after reviewing test performance. Not independently reproduced here; LoRA training overlap and incomplete unseen recognition remain limitations.')
+                st.text('RF V3 (0.45) → Harness V3 (0.85) → LoRA V3.11 (0.65)')
+                table([{'Measure':label,'Rate':m[k],'Cases':m[n]} for label,k,n in (
+                    ('Known exact accuracy','known_accuracy','known_n'),('Unseen recall','unknown_detection_rate','unseen_n'),
+                    ('Overall open-set accuracy','open_set_accuracy','n'),('Unseen false acceptance','unseen_false_acceptance_rate','unseen_n'))],('Rate',))
+                st.caption('The report’s top-level selected policy is a different calibration-selected final gate. The values above are from the exact first-pass exploratory comparison, not that gate.')
             elif r.kind=='Dataset audit': audit(d)
             elif r.kind=='Reference overlap': overlap(d)
             elif r.kind=='Offline diagnostics':

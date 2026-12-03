@@ -29,6 +29,18 @@ class IdentityOnboardingTests(unittest.TestCase):
         self.assertTrue(i.plan(self.root,self.s,True)['new_family']);self.assertEqual(before,(self.cp.read_bytes(),self.mp.read_bytes()))
     def test_registration_append_and_disabled_preserves_previous_entries(self):
         old=self.mp.read_bytes();r=self.register();self.assertEqual(r['status'],'registered');self.assertTrue(self.mp.read_bytes().startswith(old));self.assertFalse(i.collector(self.mp)[1]['new-1']['enabled']);self.assertEqual(i.read_json(self.cp)['models']['old-1'],self.original['models']['old-1']);self.assertEqual(self.register()['status'],'unchanged')
+    def test_append_preserves_crlf_and_trailing_blank_lines(self):
+        original=self.mp.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n')+b'\r\n'
+        self.mp.write_bytes(original)
+        self.register();new=self.mp.read_bytes()
+        self.assertTrue(new.startswith(original))
+        self.assertNotIn(b'\n',new[len(original):].replace(b'\r\n',b''))
+        self.assertFalse(i.collector(self.mp)[1]['new-1']['enabled'])
+        self.assertEqual(self.register()['status'],'unchanged')
+    def test_append_without_final_newline(self):
+        original=self.mp.read_bytes().rstrip(b'\r\n');self.mp.write_bytes(original)
+        self.register();self.assertTrue(self.mp.read_bytes().startswith(original))
+        self.assertFalse(i.collector(self.mp)[1]['new-1']['enabled'])
     def test_existing_family_new_model(self):
         s={**self.s,'family_id':'old','family_name':'Old','developer':'Old Developer'};self.assertFalse(i.plan(self.root,s)['new_family']);i.register(self.root,s)
     def test_family_developer_conflict(self):

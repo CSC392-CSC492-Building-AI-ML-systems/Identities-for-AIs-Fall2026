@@ -47,7 +47,7 @@ class SqliteLiveJobStore(SqliteJobStore):
             columns = {r['name'] for r in con.execute('PRAGMA table_info(fingerprint_live_jobs)')}
             for name, sql_type in (
                 ('deployment_id', 'TEXT'), ('baseline_id', 'TEXT'),
-                ('baseline_revision', 'INTEGER'), ('partial_ciphertext', 'TEXT'), ('mode', "TEXT NOT NULL DEFAULT 'live_target_mock_judge'")):
+                ('baseline_revision', 'INTEGER'), ('partial_ciphertext', 'TEXT'), ('progress_method', 'TEXT'), ('progress_phase', 'TEXT'), ('provider_error_category', 'TEXT'), ('provider_completion', 'TEXT'), ('mode', "TEXT NOT NULL DEFAULT 'live_target_mock_judge'")):
                 if name not in columns:
                     con.execute(f'ALTER TABLE fingerprint_live_jobs ADD COLUMN {name} {sql_type}')
             con.execute('CREATE INDEX IF NOT EXISTS idx_live_jobs_deployment_owner '
@@ -97,6 +97,10 @@ class SqliteLiveJobStore(SqliteJobStore):
             'deployment_id':row['deployment_id'], 'baseline_revision':row['baseline_revision'],
             'result': self.crypto.open(row['result_ciphertext']) if row['result_ciphertext'] else None,
             'partial_chat_turn': self.crypto.open(row['partial_ciphertext']) if row['partial_ciphertext'] else None,
+            'progress_method': row['progress_method'] if row['status']=='running' else None,
+            'progress_phase': row['progress_phase'] if row['status']=='running' else None,
+            'provider_error_category': row['provider_error_category'],
+            'provider_completion': row['provider_completion'],
         }
 
     def list_for_deployment(self, owner_id: str, deployment_id: str) -> list[dict[str, Any]]:
@@ -178,22 +182,52 @@ class SqliteLiveJobStore(SqliteJobStore):
                 raise JobStateError('Initial reply already published or job not owned by worker')
             con.commit()
 
+    def publish_progress(self, job_id: str, worker_id: str, method: str, phase: str) -> None:
+        from ...fingerprinting.progress import METHODS, PHASES
+        if method not in METHODS or phase not in PHASES:
+            raise ValueError('Invalid progress event')
+        with self._connect() as con:
+            changed = con.execute("""UPDATE fingerprint_live_jobs SET progress_method=?,progress_phase=?,updated_at=?
+                WHERE job_id=? AND worker_id=? AND status='running'""",
+                (method,phase,utcnow(),job_id,worker_id)).rowcount
+            if changed != 1:
+                raise JobStateError('Live job not owned by this worker')
+            con.commit()
+
+    def publish_provider_issue(self, job_id: str, worker_id: str, error) -> None:
+        """Retain only the first sanitized probe error, never response text."""
+        from ..providers.diagnostics import safe_code, safe_completion
+        with self._connect() as con:
+            changed = con.execute("""UPDATE fingerprint_live_jobs SET
+                provider_error_category=COALESCE(provider_error_category,?),
+                provider_completion=COALESCE(provider_completion,?),updated_at=?
+                WHERE job_id=? AND worker_id=? AND status='running'""",
+                (safe_code(error),safe_completion(error),utcnow(),job_id,worker_id)).rowcount
+            if changed != 1:
+                raise JobStateError('Live job not owned by this worker')
+            con.commit()
+
     def finish(self, job_id: str, worker_id: str, *, result: dict | None=None,
-               error_code: str | None=None) -> None:
+               error_code: str | None=None, provider_error=None) -> None:
         if (result is None)==(error_code is None):
             raise ValueError('Provide result XOR error_code')
         if error_code is not None and error_code not in {'ANALYSIS_FAILED','PROVIDER_ERROR','CREDENTIAL_UNAVAILABLE','JUDGE_NOT_CONFIGURED','PROFILE_UNAVAILABLE',
-                'PROFILE_WORKER_UNSUPPORTED','PROFILE_CHANGED','JUDGE_OPERATOR_DISABLED','JUDGE_CREDENTIAL_MISSING'}:
+                'PROFILE_WORKER_UNSUPPORTED','PROFILE_CHANGED','JUDGE_OPERATOR_DISABLED','JUDGE_CREDENTIAL_MISSING','LORA_OPERATOR_DISABLED','LORA_BASE_UNBOUND','LORA_INFERENCE_UNAVAILABLE'}:
             raise ValueError('Invalid public error code')
+        from ..providers.diagnostics import safe_code, safe_completion
+        if provider_error is not None and error_code != 'PROVIDER_ERROR':
+            raise ValueError('Provider details require a provider failure')
+        category = safe_code(provider_error) if provider_error is not None else None
+        completion = safe_completion(provider_error) if provider_error is not None else None
         status='completed' if result is not None else 'failed'
         encrypted=self.crypto.seal(result) if result is not None else None
         now=utcnow()
         with self._connect() as con:
             changed=con.execute('''UPDATE fingerprint_live_jobs SET status=?,result_ciphertext=?,
               partial_ciphertext=CASE WHEN ?='completed' THEN NULL ELSE partial_ciphertext END,
-              error_code=?,request_ciphertext=NULL,updated_at=?,finished_at=?
+              error_code=?,provider_error_category=COALESCE(?,provider_error_category),provider_completion=COALESCE(?,provider_completion),progress_method=NULL,progress_phase=NULL,request_ciphertext=NULL,updated_at=?,finished_at=?
               WHERE job_id=? AND worker_id=? AND status='running' ''',
-              (status,encrypted,status,error_code,now,now,job_id,worker_id)).rowcount
+              (status,encrypted,status,error_code,category,completion,now,now,job_id,worker_id)).rowcount
             if changed!=1:
                 con.rollback()
                 raise JobStateError('Live job not owned by this worker')

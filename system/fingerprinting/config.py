@@ -30,6 +30,7 @@ class Stage1Selection:
 class Stage2MethodSelection:
     adapter: str
     artifact_id: str
+    threshold: float | None = None
 
 
 @dataclass(frozen=True)
@@ -54,12 +55,12 @@ class PipelineConfig:
             'stage1': {'enabled': self.stage1.enabled, 'adapter': self.stage1.adapter,
                        'artifact': self.stage1.artifact_id, 'approach': self.stage1.approach},
             'stage2': {'mode': self.stage2.mode, 'methods': [
-                {'adapter': m.adapter, 'artifact': m.artifact_id} for m in self.stage2.methods]},
+                {'adapter': m.adapter, 'artifact': m.artifact_id, **({'threshold':m.threshold} if m.threshold is not None else {})} for m in self.stage2.methods]},
             'cards': {'enabled': self.cards_enabled}}
 
 
 ALLOWED_STAGE1_APPROACHES = frozenset({'hierarchy_hard_route', 'hierarchy_soft', 'ovr_direct'})
-ALLOWED_STAGE2_MODES = frozenset({'single', 'fallback', 'run_all'})
+ALLOWED_STAGE2_MODES = frozenset({'single', 'fallback', 'run_all', 'sequential_threshold'})
 STAGE2_ADAPTERS = frozenset({'lora', 'harness', 'random_forest'})
 
 
@@ -157,7 +158,7 @@ def load_pipeline_config(path: str | Path, registry: ArtifactRegistry) -> Pipeli
     methods = []
     used = set()
     for i, item in enumerate(methods_raw):
-        obj = _mapping(item, f'stage2.methods[{i}]', {'adapter', 'artifact'}, {'adapter', 'artifact'})
+        obj = _mapping(item, f'stage2.methods[{i}]', {'adapter', 'artifact', 'threshold'}, {'adapter', 'artifact'})
         adapter = _string(obj['adapter'], f'stage2.methods[{i}].adapter')
         art_id = _string(obj['artifact'], f'stage2.methods[{i}].artifact')
         if adapter not in STAGE2_ADAPTERS:
@@ -171,7 +172,16 @@ def load_pipeline_config(path: str | Path, registry: ArtifactRegistry) -> Pipeli
             raise ConfigurationError(str(exc)) from exc
         if manifest.stage != 2 or manifest.adapter != adapter:
             raise ConfigurationError(f'Stage 2 artifact {art_id!r} does not match adapter {adapter!r}')
-        methods.append(Stage2MethodSelection(adapter, art_id))
+        threshold = obj.get('threshold')
+        if mode == 'sequential_threshold':
+            if type(threshold) not in (int,float) or not 0 <= threshold <= 1:
+                raise ConfigurationError('Sequential thresholds must be finite numbers in [0,1]')
+            threshold = float(threshold)
+        elif 'threshold' in obj:
+            raise ConfigurationError('Threshold overrides require sequential_threshold mode')
+        methods.append(Stage2MethodSelection(adapter, art_id, threshold))
+    if mode == 'sequential_threshold' and [m.adapter for m in methods] != ['random_forest','harness','lora']:
+        raise ConfigurationError('Sequential identification requires RF, Harness, LoRA in order')
 
     cards = _mapping(raw.get('cards', {'enabled': False}), 'cards', {'enabled'}, {'enabled'})
     if type(cards['enabled']) is not bool:
@@ -180,7 +190,7 @@ def load_pipeline_config(path: str | Path, registry: ArtifactRegistry) -> Pipeli
         'schema_version': '1.0', 'pipeline': {'name': name},
         'stage1': {'enabled': enabled, 'adapter': a1, 'artifact': artifact1, 'approach': approach},
         'stage2': {'mode': mode, 'methods': [
-            {'adapter': m.adapter, 'artifact': m.artifact_id} for m in methods]},
+            {'adapter': m.adapter, 'artifact': m.artifact_id, **({'threshold':m.threshold} if m.threshold is not None else {})} for m in methods]},
         'cards': {'enabled': cards['enabled']}}
     digest = hashlib.sha256(json.dumps(selection, sort_keys=True, separators=(',', ':'))
                             .encode('utf-8')).hexdigest()

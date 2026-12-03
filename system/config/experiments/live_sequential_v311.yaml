@@ -1,0 +1,22 @@
+schema_version: '1.0'
+pipeline:
+  name: live_sequential_v311
+stage1:
+  enabled: false
+  adapter: logistic_regression
+  artifact: stage1_lr/v1
+  approach: hierarchy_hard_route
+stage2:
+  mode: sequential_threshold
+  methods:
+  - adapter: random_forest
+    artifact: random_forest/v3
+    threshold: 0.45
+  - adapter: harness
+    artifact: harness/v3
+    threshold: 0.85
+  - adapter: lora
+    artifact: lora/v311
+    threshold: 0.65
+cards:
+  enabled: false

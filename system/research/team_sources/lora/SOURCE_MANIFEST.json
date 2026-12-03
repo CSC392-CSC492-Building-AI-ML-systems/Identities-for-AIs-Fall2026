@@ -21,6 +21,13 @@
       "path": "v2_lora_finetuning.ipynb",
       "extracted_sha256": "7dcb180ddd993c63763d7a793c871b4a17f71be216fa7affb1ff636f1448b273",
       "transformation": "code and markdown sources preserved; outputs, attachments, runtime metadata removed"
+    },
+    {
+      "source": "v311_lora_finetuning.ipynb",
+      "source_sha256": "96522c806605cc8dfc959e121ded4b6daa14a2be999eae78a5d4429be6924c43",
+      "path": "v311_lora_finetuning.ipynb",
+      "extracted_sha256": "96522c806605cc8dfc959e121ded4b6daa14a2be999eae78a5d4429be6924c43",
+      "transformation": "original supplied notebook preserved including saved outputs"
     }
   ]
 }

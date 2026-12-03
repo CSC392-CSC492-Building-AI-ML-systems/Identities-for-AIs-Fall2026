@@ -1,0 +1,9 @@
+# LoRA V3.11 — final local setup
+
+The original ten-class checkpoint and notebook are included. The standalone adapter uses stripped response-only text, 512 tokens, right padding, float32, and mean probability vectors over nonblank responses to six independent probes. The standalone rejection threshold is 0.80; the final stage of the sequential profile uses 0.65 without changing the original weights or rejection config. Neither is a calibrated probability of correctness. Blank/error-only panels do not imply unseen.
+
+Follow the root README's optional LoRA installation section to install dependencies, download the recorded reconstructed Qwen base revision, and bind only after the real smoke test succeeds. The notebook does not pin its training revision. A previously bound compatible manifest can be retained only after checking its current adapter hashes and rerunning the smoke test. Enable `SYSTEM_ENABLE_EXPERIMENTAL_LORA=1` and restart all three services. Use the `lora_v311` preflight, or `sequential_v311 --allow-live-judge` after setting the judge credential. The sequential profile initializes the neural model only if needed during a job; preflight exercises it in advance.
+
+The notebook's saved single-response results (84.2% closed-set known accuracy, 39.0% unseen recall, 60.2% overall) are not a panel benchmark. The previous reconstructed split audit found 223/360 known probe records in LoRA's training partition. See `system/research/team_sources/lora/v311_protocol_audit.json` and `v311_lora_finetuning.ipynb`. For the supplied threshold experiment and replay commands, see [final integration](FINAL_SEQUENTIAL_INTEGRATION.md).
+
+Actual trained-model inference was not executed during this integration (base weights and optional runtime unavailable). The integration tests use synthetic LoRA probabilities. No new weights were trained or altered.

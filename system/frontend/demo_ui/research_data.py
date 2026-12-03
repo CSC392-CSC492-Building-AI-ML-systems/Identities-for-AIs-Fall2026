@@ -54,6 +54,8 @@ def seq(value):
 def identify_kind(d):
     if not isinstance(d, dict):
         return None
+    if isinstance(d.get('test_identities'),dict) and isinstance(d.get('exploratory_comparisons'),list) and isinstance(d.get('selected'),dict):
+        return 'Threshold evaluation'
     if d.get('schema') == 'stage2_release_evidence_v1':
         return 'Release comparison'
     if d.get('schema') == 'open_set_evaluation_v1':
@@ -224,3 +226,18 @@ def job_elapsed(job):
         return duration if duration >= 0 else None
     except (KeyError, TypeError, ValueError):
         return None
+
+
+def selected_first_pass(data):
+    """Only the exact team-reported first-pass configuration (not final_gate)."""
+    from system.fingerprinting.first_pass import ORDER, THRESHOLDS
+    expected=dict(zip(ORDER, THRESHOLDS))
+    matches=[c for c in seq(data.get('exploratory_comparisons')) if isinstance(c,dict)
+             and c.get('policy')=='first_pass' and c.get('order')==list(ORDER) and c.get('thresholds')==expected]
+    if len(matches)!=1: raise ValueError('Missing or ambiguous first-pass comparison')
+    row=matches[0]; m=obj(row.get('metrics'))
+    if not all(count(m.get(k)) is not None for k in ('n','known_n','unseen_n')) or m['known_n']+m['unseen_n']!=m['n']:
+        raise ValueError('Invalid threshold report case counts')
+    if any(number(m.get(k),probability=True) is None for k in ('known_accuracy','unknown_detection_rate','open_set_accuracy','unseen_false_acceptance_rate')):
+        raise ValueError('Invalid threshold report metrics')
+    return row

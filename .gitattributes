@@ -4,3 +4,4 @@ system/models/** -text
 system/datasets/** -text
 system/fingerprinting/adapters/rf_features.py -text
 system/fingerprinting/adapters/rf_panel_features.py -text
+system/models/lora/v311/adapter_model.safetensors filter=lfs diff=lfs merge=lfs -text

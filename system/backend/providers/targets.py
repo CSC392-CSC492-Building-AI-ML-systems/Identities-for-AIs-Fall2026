@@ -13,6 +13,7 @@ PROVIDERS = ('openai', 'anthropic', 'google', 'ollama')
 LOCAL_KEY = 'local-ollama-no-key'
 # Model-specific live smoke profile; do not silently apply to unknown routes.
 GEMINI_REASONING_MODELS = frozenset({'gemini-3.1-pro-preview'})
+GEMINI_FLASH_MODELS = frozenset({'gemini-3.8-flash'})
 
 
 def invalid():
@@ -61,6 +62,11 @@ class TextRESTProvider:
             # Thinking and final answer share the output budget. Keep a finite cap.
             body['generationConfig'].update(maxOutputTokens=8192,
                 thinkingConfig={'thinkingLevel': 'LOW'})
+            request_options['timeout'] = 60.0
+        elif self.provider == 'google' and self.model in GEMINI_FLASH_MODELS:
+            # Live Flash initial responses hit MAX_TOKENS at 512. Retain
+            # provider-default thinking and reject incomplete text as before.
+            body['generationConfig']['maxOutputTokens'] = 4096
             request_options['timeout'] = 60.0
         try:
             r = self._client.post(url, headers=headers, json=body, follow_redirects=False, **request_options)

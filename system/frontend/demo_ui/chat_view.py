@@ -1,31 +1,80 @@
 """Answer-first, compact, theme-native model documentation presentation."""
+import base64
 import streamlit as st
 from .deployments import render_card, value
-from .presentation import relation_message, card_summary, difference_groups
+from .presentation import relation_message, card_summary, difference_groups, status_icon
 
 
-def render_messages(turn, *, offline=False):
+def copy_markup(reply):
+    # Only base64 text enters the static local component. Never interpolate raw
+    # provider output into HTML or JS. Clipboard writes require a user click.
+    encoded = base64.b64encode(reply.encode('utf-8')).decode('ascii')
+    return """<html><body style="margin:0;font:14px system-ui,sans-serif">
+<button id="copy" type="button" style="border:1px solid #888;border-radius:6px;background:#fff;color:#333;padding:5px 10px;cursor:pointer">Copy response</button>
+<span id="status" role="status" style="margin-left:8px;color:#888"></span>
+<textarea id="fallback" aria-label="Response to copy" readonly style="position:fixed;left:-9999px;top:0"></textarea>
+<script>
+const reply = new TextDecoder().decode(Uint8Array.from(atob('""" + encoded + """'), c=>c.charCodeAt(0)));
+const b=document.getElementById('copy'), status=document.getElementById('status'), t=document.getElementById('fallback');
+b.addEventListener('click',async()=>{
+  try { if (!navigator.clipboard) throw Error(); await navigator.clipboard.writeText(reply); status.textContent='Copied'; }
+  catch(e) { t.value=reply; t.focus(); t.select(); let ok=false; try {ok=document.execCommand('copy')}catch(_){};
+    if(ok){status.textContent='Copied';b.focus()}else{status.textContent='Copy unavailable here; use the answer text.';b.focus()}
+  }
+});
+</script></body></html>"""
+
+
+def render_messages(turn, *, offline=False, details=None):
     with st.chat_message('user'):
         st.text(turn['prompt'])
     with st.chat_message('assistant'):
         reply = turn.get('reply')
         if reply is None: st.warning('Original answer unavailable.')
         elif not reply.strip(): st.caption('The target returned a successful blank response.')
-        else: st.text(reply)
+        else:
+            # Model replies are untrusted. Native Markdown escapes raw HTML;
+            # image syntax could otherwise fetch a model-selected external URL.
+            # Conservatively retain literal text when an image opener appears.
+            if '![' in reply:
+                st.text(reply)
+                st.caption('Displayed as plain text to avoid loading embedded images.')
+            else:
+                st.markdown(reply, unsafe_allow_html=False)
+            st.components.v1.html(copy_markup(reply), height=36, scrolling=False)
         if offline: st.caption('Synthetic example reply — no target API call.')
+        if details is not None:
+            details()
 
 
-def show_turn_summary(turn, label):
-    _, title, _ = relation_message(turn, analysis_failed=turn.get('_analysis_failed', False))
-    st.caption(f"{title} · Expected: {label(turn['expected']['model_id'])}")
+def show_turn(turn, label, *, offline=False, pending=False, analysis_failed=False, evidence=None):
+    """Keep each answer and its own review-only model information together.
+
+    A native popover does not submit a job or fetch cards. Historical turns use
+    their retained snapshots, not the currently selected identity or settings.
+    """
+    def details():
+        _, title, _ = relation_message(turn, pending=pending, analysis_failed=analysis_failed)
+        st.caption(f"{status_icon(turn,pending=pending,analysis_failed=analysis_failed)} {title} · Expected: {label(turn['expected']['model_id'])}")
+        with st.popover('Model cards'):
+            render_model_information(turn, label, pending=pending, analysis_failed=analysis_failed)
+            if evidence is not None:
+                with st.expander('Fingerprinting evidence and diagnostic scores'):
+                    evidence()
+
+    render_messages(turn, offline=offline, details=details)
 
 
-def show_turn(turn, label, *, offline=False, pending=False, analysis_failed=False, show_messages=True):
-    if show_messages:
-        render_messages(turn, offline=offline)
-    st.markdown('**Model information**')
+def render_model_information(turn, label, *, pending=False, analysis_failed=False):
+    """Full details live inside the response's popover, not the transcript."""
     tone, title, detail = relation_message(turn, pending=pending, analysis_failed=analysis_failed)
     getattr(st, tone)(title + ' — ' + detail)
+    decision=turn.get('sequential_decision')
+    if decision and decision['status']=='candidate':
+        st.caption('Selected by '+{'random_forest':'Random Forest V3','harness':'Agentic Harness V3','lora':'LoRA V3.11'}[decision['method']])
+        st.text(label(decision['candidate_model_id']))
+    elif decision:
+        st.caption('Sequential result: '+decision['status'].replace('_',' '))
     expected = turn['expected']
     st.caption('Expected identity: ' + ('reviewed deployment baseline' if turn['expected_source']=='reviewed_baseline' else 'your stated expectation'))
     st.text(label(expected['model_id']))
@@ -57,7 +106,7 @@ def show_turn(turn, label, *, offline=False, pending=False, analysis_failed=Fals
             with st.expander('Candidate card — '+label(c['model_id'])): render_card(c['card'])
     if turn.get('fallback_card'):
         render_fallback_card(turn['fallback_card'])
-    with st.expander('Expected model card', expanded=pending): render_card(expected['card'])
+    with st.expander('Expected model card', expanded=False): render_card(expected['card'])
     st.caption('Cards are repository documentation, not verified attribution or legal advice. No baseline was changed.')
 
 

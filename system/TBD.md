@@ -1,3 +1,15 @@
+# Final integration checkpoint — December 2, 2026
+
+This supersedes earlier profile and infrastructure plans. Preserve the group's hierarchical card lookup and all recorded research artifacts. Live selection is restricted to RF V3, Harness V3, LoRA V3.11 and first-pass RF V3 → Harness V3 → LoRA V3.11 (0.45 / 0.85 / 0.65). No extra application pages or management milestones planned. Settings persistence restored; Gemini judge allowance 4096. See `docs/FINAL_SEQUENTIAL_INTEGRATION.md`.
+
+- [x] Integrate exact first-pass policy, shared probes, early exit, review-only results, 4 live profiles and group card fallback.
+- [x] Restore checkpoint and notebook, verify submitted adapter checksums and report provenance; 234 focused tests passed.
+- [ ] Local LoRA real inference, Windows/browser acceptance and authorized judge/target verification.
+- [ ] Recover Joshua's prediction caches or regenerate with explicit consent; evaluate a fresh independent holdout (test-selected thresholds and prior LoRA training overlap remain limitations).
+- [ ] Final research demonstration and documentation; no automatic baseline promotion.
+
+---
+
 # Active roadmap — F7 checkpoint (December 1, 2026)
 
 This summary supersedes conflicting historical priorities below; earlier entries are retained unchanged as implementation history.

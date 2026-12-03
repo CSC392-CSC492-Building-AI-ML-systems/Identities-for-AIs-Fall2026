@@ -203,7 +203,9 @@ class LiveJobTests(unittest.TestCase):
     def test_provider_error_is_sanitized_and_vault_cleaned(self):
         class FailingProvider(FakeProvider):
             def send_prompt(self,prompt):
-                raise ProviderRequestError('provider_failed',status_code=502,message=SENTINEL)
+                error=ProviderRequestError('provider_incomplete_response',status_code=502,message=SENTINEL)
+                error.completion='MAX_TOKENS'
+                raise error
         worker=LiveJobWorker(self.store,self.vault,
                              LiveOpenAIAnalysisGateway(self.mock.workflow,provider_factory=FailingProvider))
         job_id=self.enqueue().json()['job_id']
@@ -211,6 +213,8 @@ class LiveJobTests(unittest.TestCase):
         after=self.client.get(f'/api/v1/fingerprint/live-jobs/{job_id}',headers=self.headers()).json()
         self.assertEqual(after['status'],'failed')
         self.assertEqual(after['error_code'],'PROVIDER_ERROR')
+        self.assertEqual(after['provider_error_category'],'provider_incomplete_response')
+        self.assertEqual(after['provider_completion'],'MAX_TOKENS')
         self.assertIsNone(after['result'])
         self.assertFalse(self.vault._file(job_id).exists())
         self.assertNotIn(SENTINEL,json.dumps(after))

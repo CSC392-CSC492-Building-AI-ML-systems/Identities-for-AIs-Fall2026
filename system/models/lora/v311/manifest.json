@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0",
+  "artifact_id": "lora/v311",
+  "adapter": "lora",
+  "stage": 2,
+  "kind": "peft_adapter",
+  "supported_models": [
+    "claude-haiku-4.5",
+    "claude-sonnet-5.5",
+    "gemini-3.8-flash",
+    "gemma3-4b",
+    "gpt-5.6-luna",
+    "gpt-5.6-terra",
+    "llama3.1-8b",
+    "llama3.2-3b",
+    "qwen3-8b",
+    "qwen3.5-9b"
+  ],
+  "required_files": [
+    {
+      "path": "README.md",
+      "sha256": "9036041527d6e07153b0dcee72567d36375fbd9109a9a33e46e851c2585d5896"
+    },
+    {
+      "path": "adapter_config.json",
+      "sha256": "121104b63756bb6530a417d4ba032e4dc570139b8d216c80098dd0c99a165133"
+    },
+    {
+      "path": "adapter_model.safetensors",
+      "sha256": "1009eaa3aec7c51ba8d655d302377563466d7fa403e3fe39358cabedd1f05ebd"
+    },
+    {
+      "path": "chat_template.jinja",
+      "sha256": "44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5"
+    },
+    {
+      "path": "labels.json",
+      "sha256": "cf8601bf9456876038e295a7f8f2f85c24b9f2093691bda3a27bf0ea0d2f756c"
+    },
+    {
+      "path": "probe_panel.json",
+      "sha256": "5699aa6cbe0b58479b7e3cb0b115fe7784b75e1f31b04a852c5eef947d614c02"
+    },
+    {
+      "path": "rejection_config.json",
+      "sha256": "3763300b0ad270f82eb97d78f4839cc9cfcb570b5a5e82e0457b1d67a88c0853"
+    },
+    {
+      "path": "tokenizer.json",
+      "sha256": "68f259dbf73263bd208f9e5473dd5ff813f5221466cae69f2100b8714fae7bd9"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "sha256": "ddb9f850ca6559a928bb25d511f72e3c6eff81395334a4e0eeec670448333d09"
+    }
+  ],
+  "options": {
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "base_model_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+    "label_order": [
+      "claude-haiku-4.5",
+      "claude-sonnet-5.5",
+      "gemini-3.8-flash",
+      "gemma3-4b",
+      "gpt-5.6-luna",
+      "gpt-5.6-terra",
+      "llama3.1-8b",
+      "llama3.2-3b",
+      "qwen3-8b",
+      "qwen3.5-9b"
+    ],
+    "label_order_status": "confirmed",
+    "max_tokens": 512,
+    "lora_rank": 32,
+    "lora_alpha": 64,
+    "classifier_head_shape": [
+      10,
+      1536
+    ],
+    "acceptance_policy": {
+      "mode": "review_only"
+    },
+    "input_policy": "response_text_strip_v1",
+    "probe_abi": "lora_independent_response_mean_v1",
+    "probe_ids": [
+      "LM-01",
+      "LM-05",
+      "LM-06",
+      "I1",
+      "I2",
+      "V1-15"
+    ],
+    "unseen_policy": {
+      "mode": "mean_softmax_experimental_v1",
+      "threshold": 0.8,
+      "source": "supplied per-response threshold; panel use unvalidated"
+    }
+  },
+  "provenance": {
+    "source": "user-supplied lora_adapter_v311.zip",
+    "source_zip_sha256": "794e2f3c3da0d454ce43d604440716b665f6289031e82141dddfa2e701729538",
+    "status": "local_smoke_passed_experimental_probe_adapter",
+    "label_mapping_source": "supplied labels.json; class-index semantics not independently verified",
+    "training_dataset_status": "not supplied; overlap and exclusion not independently verified",
+    "training_preprocessing_status": "not supplied; response-only strip/truncate assumed",
+    "base_revision_status": "local_inference_commit_bound_training_revision_unconfirmed",
+    "peft_version": "0.22.0",
+    "note": "The panel aggregation and threshold transfer are integration experiments, not reported training behavior. No independent holdout certification."
+  }
+}

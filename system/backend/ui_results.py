@@ -43,8 +43,9 @@ def summarize_stage2_result(report, baseline, catalog, judge):
     view['evidence']['judge'] = judge
     attempts = {a.method: a for a in report.fingerprint.stage2_attempts}
     rows = []
-    score_types = {'max_softmax', 'fit_score', 'rf_panel_predict_proba', 'rf_predict_proba'}
-    for method in ('lora', 'harness', 'random_forest'):
+    score_types = {'max_softmax', 'fit_score', 'rf_panel_predict_proba', 'rf_predict_proba', 'lora_mean_softmax'}
+    sequential = getattr(report.fingerprint,'stage2_strategy',None) == 'sequential_threshold'
+    for method in (('random_forest','harness','lora') if sequential else ('lora','harness','random_forest')):
         a = attempts.get(method)
         artifact = report.fingerprint.artifact_ids.get(method)
         row = {'method': method, 'artifact_id': artifact, 'status': 'not_configured',
@@ -70,11 +71,28 @@ def summarize_stage2_result(report, baseline, catalog, judge):
                 from .cards_repository import catalog_names
                 developers, lines = catalog_names(catalog)
                 row['diagnostics']=public_diagnostics({'outcome':a.outcome,'reason':a.reason,'diagnostics':a.diagnostics},catalog.model_ids,developers,lines)
+            if sequential:
+                decision=a.diagnostics.get('sequence_decision')
+                if decision in ('selected','handoff','unseen','needs_review'):
+                    row['diagnostics']={**(row.get('diagnostics') or {}),'sequence_decision':decision,
+                        'sequence_threshold':a.diagnostics.get('sequence_threshold'),
+                        'sequence_evidence_status':a.diagnostics.get('sequence_evidence_status')}
+                    if decision=='handoff' and a.outcome!='error': row['status']='handoff'
+                    if decision=='needs_review' and a.outcome!='error': row['status']='abstained'
+                    if a.score_type in score_types and type(a.score) in (float,int) and math.isfinite(a.score) and 0<=a.score<=1:
+                        row['score'],row['score_type']=a.score,a.score_type
         elif artifact is not None:
-            row['status'] = 'error'
+            row['status'] = 'skipped' if sequential and any(x.diagnostics.get('sequence_decision')=='selected' for x in attempts.values()) else 'error' 
         rows.append(row)
     ids = [r['candidate_model_id'] for r in rows if r['status'] == 'candidate']
     view['method_candidates'] = rows
+    if sequential:
+        chosen=next((r for r in rows if (r.get('diagnostics') or {}).get('sequence_decision')=='selected' and r['status']=='candidate'),None)
+        last=next((r for r in rows if r['method']=='lora'),None)
+        view['sequential_decision']={'status':'candidate' if chosen else 'unseen' if last and last['status']=='unseen' else 'needs_review',
+            'method':chosen['method'] if chosen else 'lora' if last and last['status']=='unseen' else None,
+            'candidate_model_id':chosen['candidate_model_id'] if chosen else None,
+            'identity_confirmed':False}
     unseen_count = sum(r['status']=='unseen' for r in rows)
     view['candidate_agreement'] = ('disagree' if unseen_count and ids else
                                   'agree' if unseen_count > 1 else 'none' if not ids else 'single_candidate' if len(ids) == 1

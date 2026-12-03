@@ -165,9 +165,13 @@ def register(root,s,allow_new_family=False):
             row=p['collector_entry']; doc['models'].append(row)
             # Preserve comments and existing formatting; verify the appended YAML parses exactly as expected.
             addition='\n  - '+yaml.safe_dump(row,default_flow_style=True,sort_keys=False,width=10000,allow_unicode=True).strip()+'\n'
-            new=before_m.decode('utf-8').rstrip('\r\n')+'\n'+addition
-            need(yaml.load(new,Loader=UniqueLoader)==doc,'Cannot safely append to collector YAML; use manual edit')
-            changes[mp]=(before_m,new.encode('utf-8'))
+            # Preserve every existing byte, including trailing blank lines and CRLF.
+            # Match the existing newline convention for the appended entry.
+            newline=b'\r\n' if b'\r\n' in before_m else b'\n'
+            separator=b'' if before_m.endswith(b'\n') else newline
+            new=before_m+separator+addition.encode('utf-8').replace(b'\n',newline)
+            need(yaml.load(new.decode('utf-8'),Loader=UniqueLoader)==doc,'Cannot safely append to collector YAML; use manual edit')
+            changes[mp]=(before_m,new)
         commit(changes)
         return {**p,'status':'registered' if changes else 'unchanged','changed_files':[str(x.relative_to(Path(root).resolve().parent)) for x in changes]}
 

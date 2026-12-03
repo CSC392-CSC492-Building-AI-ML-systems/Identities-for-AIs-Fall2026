@@ -1,0 +1,3068 @@
+{
+  "status": "exploratory_not_independent_test",
+  "constraints": {
+    "min_known_calibration_coverage": 0.9,
+    "min_known_calibration_accuracy": 0.8,
+    "grid_step": 0.05
+  },
+  "objective": "maximize mean of known exact accuracy and unseen rejection recall, then minimize unseen false acceptance, under known calibration constraints",
+  "cross_validation_summary": {
+    "unseen_cases": 36,
+    "unknown_detection_rate": 0.3611111111111111,
+    "unseen_false_acceptance_rate": 0.4722222222222222,
+    "unseen_review_rate": 0.16666666666666666,
+    "mean_known_test_accuracy_across_folds": 0.85,
+    "mean_known_test_coverage_across_folds": 0.85
+  },
+  "folds": [
+    {
+      "held_out_identity": "claude-haiku-5.5",
+      "development_unseen_identities": [
+        "gemma3-1b",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.55,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.36666666666666664,
+          "unseen_false_acceptance_rate": 0.36666666666666664,
+          "unseen_review_rate": 0.26666666666666666,
+          "open_set_accuracy": 0.6333333333333333
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 0.3333333333333333,
+        "unseen_false_acceptance_rate": 0.6666666666666666,
+        "unseen_review_rate": 0.0,
+        "open_set_accuracy": 0.803030303030303,
+        "counts": {
+          "n": 66,
+          "correct": 53,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 2,
+          "unseen_false_accept": 4,
+          "unseen_review": 0
+        },
+        "per_unseen_model": {
+          "claude-haiku-5.5": {
+            "n": 6,
+            "detected": 2,
+            "false_accept": 4,
+            "review": 0
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "claude-haiku-5.5",
+            "prediction": "UNKNOWN"
+          }
+        ]
+      }
+    },
+    {
+      "held_out_identity": "gemma3-1b",
+      "development_unseen_identities": [
+        "claude-haiku-5.5",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.55,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.3,
+          "unseen_false_acceptance_rate": 0.43333333333333335,
+          "unseen_review_rate": 0.26666666666666666,
+          "open_set_accuracy": 0.6
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 0.6666666666666666,
+        "unseen_false_acceptance_rate": 0.3333333333333333,
+        "unseen_review_rate": 0.0,
+        "open_set_accuracy": 0.8333333333333334,
+        "counts": {
+          "n": 66,
+          "correct": 55,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 4,
+          "unseen_false_accept": 2,
+          "unseen_review": 0
+        },
+        "per_unseen_model": {
+          "gemma3-1b": {
+            "n": 6,
+            "detected": 4,
+            "false_accept": 2,
+            "review": 0
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gemma3-1b",
+            "prediction": "UNKNOWN"
+          }
+        ]
+      }
+    },
+    {
+      "held_out_identity": "gpt-6-luna",
+      "development_unseen_identities": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6.1-terra",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.6000000000000001,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.43333333333333335,
+          "unseen_false_acceptance_rate": 0.36666666666666664,
+          "unseen_review_rate": 0.2,
+          "open_set_accuracy": 0.6666666666666666
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 0.0,
+        "unseen_false_acceptance_rate": 0.8333333333333334,
+        "unseen_review_rate": 0.16666666666666666,
+        "open_set_accuracy": 0.7727272727272727,
+        "counts": {
+          "n": 66,
+          "correct": 51,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 0,
+          "unseen_false_accept": 5,
+          "unseen_review": 1
+        },
+        "per_unseen_model": {
+          "gpt-6-luna": {
+            "n": 6,
+            "detected": 0,
+            "false_accept": 5,
+            "review": 1
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6-luna",
+            "prediction": "gpt-5.6-luna"
+          }
+        ]
+      }
+    },
+    {
+      "held_out_identity": "gpt-6.1-terra",
+      "development_unseen_identities": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6-luna",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.55,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.43333333333333335,
+          "unseen_false_acceptance_rate": 0.4,
+          "unseen_review_rate": 0.16666666666666666,
+          "open_set_accuracy": 0.6666666666666666
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 0.0,
+        "unseen_false_acceptance_rate": 0.5,
+        "unseen_review_rate": 0.5,
+        "open_set_accuracy": 0.7727272727272727,
+        "counts": {
+          "n": 66,
+          "correct": 51,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 0,
+          "unseen_false_accept": 3,
+          "unseen_review": 3
+        },
+        "per_unseen_model": {
+          "gpt-6.1-terra": {
+            "n": 6,
+            "detected": 0,
+            "false_accept": 3,
+            "review": 3
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "gpt-6.1-terra",
+            "prediction": "gpt-5.6-luna"
+          }
+        ]
+      }
+    },
+    {
+      "held_out_identity": "llama3.2-1b",
+      "development_unseen_identities": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "qwen2.5-3b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.55,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.4,
+          "unseen_false_acceptance_rate": 0.4,
+          "unseen_review_rate": 0.2,
+          "open_set_accuracy": 0.65
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 0.16666666666666666,
+        "unseen_false_acceptance_rate": 0.5,
+        "unseen_review_rate": 0.3333333333333333,
+        "open_set_accuracy": 0.7878787878787878,
+        "counts": {
+          "n": 66,
+          "correct": 52,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 1,
+          "unseen_false_accept": 3,
+          "unseen_review": 2
+        },
+        "per_unseen_model": {
+          "llama3.2-1b": {
+            "n": 6,
+            "detected": 1,
+            "false_accept": 3,
+            "review": 2
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "llama3.2-1b",
+            "prediction": "llama3.1-8b"
+          }
+        ]
+      }
+    },
+    {
+      "held_out_identity": "qwen2.5-3b",
+      "development_unseen_identities": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "llama3.2-1b"
+      ],
+      "selected": {
+        "policy": "final_gate",
+        "order": [
+          "lora",
+          "harness",
+          "random_forest"
+        ],
+        "thresholds": {
+          "lora": 0.55,
+          "random_forest": 0.25,
+          "harness": 0.0
+        },
+        "development_metrics": {
+          "n": 60,
+          "known_n": 30,
+          "unseen_n": 30,
+          "known_accuracy": 0.9,
+          "known_coverage": 0.9,
+          "known_false_rejection_rate": 0.06666666666666667,
+          "known_review_rate": 0.03333333333333333,
+          "unknown_detection_rate": 0.23333333333333334,
+          "unseen_false_acceptance_rate": 0.5,
+          "unseen_review_rate": 0.26666666666666666,
+          "open_set_accuracy": 0.5666666666666667
+        }
+      },
+      "metrics": {
+        "n": 66,
+        "known_n": 60,
+        "unseen_n": 6,
+        "known_accuracy": 0.85,
+        "known_coverage": 0.85,
+        "known_false_rejection_rate": 0.06666666666666667,
+        "known_review_rate": 0.08333333333333333,
+        "unknown_detection_rate": 1.0,
+        "unseen_false_acceptance_rate": 0.0,
+        "unseen_review_rate": 0.0,
+        "open_set_accuracy": 0.8636363636363636,
+        "counts": {
+          "n": 66,
+          "correct": 57,
+          "known": 60,
+          "known_correct": 51,
+          "known_accepted": 51,
+          "known_false_reject": 4,
+          "known_review": 5,
+          "unseen": 6,
+          "unseen_detected": 6,
+          "unseen_false_accept": 0,
+          "unseen_review": 0
+        },
+        "per_unseen_model": {
+          "qwen2.5-3b": {
+            "n": 6,
+            "detected": 6,
+            "false_accept": 0,
+            "review": 0
+          }
+        },
+        "rows": [
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "NEEDS_REVIEW"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "claude-haiku-4.5",
+            "source_model": "claude-haiku-4.5",
+            "prediction": "claude-haiku-4.5"
+          },
+          {
+            "truth": "claude-sonnet-5.5",
+            "source_model": "claude-sonnet-5.5",
+            "prediction": "claude-sonnet-5.5"
+          },
+          {
+            "truth": "gemini-3.8-flash",
+            "source_model": "gemini-3.8-flash",
+            "prediction": "gemini-3.8-flash"
+          },
+          {
+            "truth": "gemma3-4b",
+            "source_model": "gemma3-4b",
+            "prediction": "gemma3-4b"
+          },
+          {
+            "truth": "gpt-5.6-luna",
+            "source_model": "gpt-5.6-luna",
+            "prediction": "gpt-5.6-luna"
+          },
+          {
+            "truth": "gpt-5.6-terra",
+            "source_model": "gpt-5.6-terra",
+            "prediction": "gpt-5.6-terra"
+          },
+          {
+            "truth": "llama3.1-8b",
+            "source_model": "llama3.1-8b",
+            "prediction": "llama3.1-8b"
+          },
+          {
+            "truth": "llama3.2-3b",
+            "source_model": "llama3.2-3b",
+            "prediction": "llama3.2-3b"
+          },
+          {
+            "truth": "qwen3-8b",
+            "source_model": "qwen3-8b",
+            "prediction": "qwen3-8b"
+          },
+          {
+            "truth": "qwen3.5-9b",
+            "source_model": "qwen3.5-9b",
+            "prediction": "qwen3.5-9b"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          },
+          {
+            "truth": "UNKNOWN",
+            "source_model": "qwen2.5-3b",
+            "prediction": "UNKNOWN"
+          }
+        ]
+      }
+    }
+  ],
+  "provisional_configuration_all_six_unseen_used_for_tuning": {
+    "policy": "final_gate",
+    "order": [
+      "lora",
+      "harness",
+      "random_forest"
+    ],
+    "thresholds": {
+      "lora": 0.55,
+      "random_forest": 0.25,
+      "harness": 0.0
+    },
+    "development_metrics": {
+      "n": 66,
+      "known_n": 30,
+      "unseen_n": 36,
+      "known_accuracy": 0.9,
+      "known_coverage": 0.9,
+      "known_false_rejection_rate": 0.06666666666666667,
+      "known_review_rate": 0.03333333333333333,
+      "unknown_detection_rate": 0.3611111111111111,
+      "unseen_false_acceptance_rate": 0.4166666666666667,
+      "unseen_review_rate": 0.2222222222222222,
+      "open_set_accuracy": 0.6060606060606061
+    }
+  },
+  "provisional_known_test_metrics": {
+    "n": 60,
+    "known_n": 60,
+    "unseen_n": 0,
+    "known_accuracy": 0.85,
+    "known_coverage": 0.85,
+    "known_false_rejection_rate": 0.06666666666666667,
+    "known_review_rate": 0.08333333333333333,
+    "unknown_detection_rate": null,
+    "unseen_false_acceptance_rate": null,
+    "unseen_review_rate": null,
+    "open_set_accuracy": 0.85
+  },
+  "limitations": [
+    "Previously inspected test predictions repurposed as exploratory development data; fresh independent unseen model identities needed for final validation.",
+    "Cross-validation holds out a whole unseen identity in each fold; prior inspection of aggregate and per-model test results means this is not an untouched evaluation.",
+    "Known test cohort is repeated across folds; mean known metrics are not independent samples.",
+    "NEEDS_REVIEW is separate from UNKNOWN and is not a correct rejection.",
+    "First seven Harness calibration predictions reportedly used a different max_tokens budget; standardize for final results.",
+    "LoRA six-probe averaging and reconstructed base revision must match integration; persona split may overlap LoRA training."
+  ],
+  "calibration_identities": {
+    "lora": {
+      "version": 1,
+      "partition": "calibration",
+      "method": "lora",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|P12|0",
+        "claude-sonnet-5.5|P12|0",
+        "gemini-3.8-flash|P12|0",
+        "gemma3-4b|P12|0",
+        "gpt-5.6-luna|P12|0",
+        "gpt-5.6-terra|P12|0",
+        "llama3.1-8b|P12|0",
+        "llama3.2-3b|P12|0",
+        "qwen3-8b|P12|0",
+        "qwen3.5-9b|P12|0",
+        "claude-haiku-4.5|P12|1",
+        "claude-sonnet-5.5|P12|1",
+        "gemini-3.8-flash|P12|1",
+        "gemma3-4b|P12|1",
+        "gpt-5.6-luna|P12|1",
+        "gpt-5.6-terra|P12|1",
+        "llama3.1-8b|P12|1",
+        "llama3.2-3b|P12|1",
+        "qwen3-8b|P12|1",
+        "qwen3.5-9b|P12|1",
+        "claude-haiku-4.5|P12|2",
+        "claude-sonnet-5.5|P12|2",
+        "gemini-3.8-flash|P12|2",
+        "gemma3-4b|P12|2",
+        "gpt-5.6-luna|P12|2",
+        "gpt-5.6-terra|P12|2",
+        "llama3.1-8b|P12|2",
+        "llama3.2-3b|P12|2",
+        "qwen3-8b|P12|2",
+        "qwen3.5-9b|P12|2"
+      ],
+      "artifact": "local_lora_v311",
+      "labels": [
+        "claude-haiku-4.5",
+        "claude-sonnet-5.5",
+        "gemini-3.8-flash",
+        "gemma3-4b",
+        "gpt-5.6-luna",
+        "gpt-5.6-terra",
+        "llama3.1-8b",
+        "llama3.2-3b",
+        "qwen3-8b",
+        "qwen3.5-9b"
+      ],
+      "base_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+      "aggregation": "mean_softmax_nonblank_probes",
+      "max_tokens": 512,
+      "files": {
+        "README.md": "9036041527d6e07153b0dcee72567d36375fbd9109a9a33e46e851c2585d5896",
+        "adapter_config.json": "121104b63756bb6530a417d4ba032e4dc570139b8d216c80098dd0c99a165133",
+        "adapter_model.safetensors": "1009eaa3aec7c51ba8d655d302377563466d7fa403e3fe39358cabedd1f05ebd",
+        "chat_template.jinja": "44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5",
+        "labels.json": "cf8601bf9456876038e295a7f8f2f85c24b9f2093691bda3a27bf0ea0d2f756c",
+        "rejection_config.json": "3763300b0ad270f82eb97d78f4839cc9cfcb570b5a5e82e0457b1d67a88c0853",
+        "tokenizer.json": "68f259dbf73263bd208f9e5473dd5ff813f5221466cae69f2100b8714fae7bd9",
+        "tokenizer_config.json": "ddb9f850ca6559a928bb25d511f72e3c6eff81395334a4e0eeec670448333d09"
+      }
+    },
+    "random_forest": {
+      "version": 1,
+      "partition": "calibration",
+      "method": "random_forest",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|P12|0",
+        "claude-sonnet-5.5|P12|0",
+        "gemini-3.8-flash|P12|0",
+        "gemma3-4b|P12|0",
+        "gpt-5.6-luna|P12|0",
+        "gpt-5.6-terra|P12|0",
+        "llama3.1-8b|P12|0",
+        "llama3.2-3b|P12|0",
+        "qwen3-8b|P12|0",
+        "qwen3.5-9b|P12|0",
+        "claude-haiku-4.5|P12|1",
+        "claude-sonnet-5.5|P12|1",
+        "gemini-3.8-flash|P12|1",
+        "gemma3-4b|P12|1",
+        "gpt-5.6-luna|P12|1",
+        "gpt-5.6-terra|P12|1",
+        "llama3.1-8b|P12|1",
+        "llama3.2-3b|P12|1",
+        "qwen3-8b|P12|1",
+        "qwen3.5-9b|P12|1",
+        "claude-haiku-4.5|P12|2",
+        "claude-sonnet-5.5|P12|2",
+        "gemini-3.8-flash|P12|2",
+        "gemma3-4b|P12|2",
+        "gpt-5.6-luna|P12|2",
+        "gpt-5.6-terra|P12|2",
+        "llama3.1-8b|P12|2",
+        "llama3.2-3b|P12|2",
+        "qwen3-8b|P12|2",
+        "qwen3.5-9b|P12|2"
+      ],
+      "artifact": "random_forest/v3",
+      "manifest_sha256": "d9dd04601ec91966699b34dcfb23a8f35fa4eda2e2125ff4c8239a84fbc32b72"
+    },
+    "harness": {
+      "version": 1,
+      "partition": "calibration",
+      "method": "harness",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|P12|0",
+        "claude-sonnet-5.5|P12|0",
+        "gemini-3.8-flash|P12|0",
+        "gemma3-4b|P12|0",
+        "gpt-5.6-luna|P12|0",
+        "gpt-5.6-terra|P12|0",
+        "llama3.1-8b|P12|0",
+        "llama3.2-3b|P12|0",
+        "qwen3-8b|P12|0",
+        "qwen3.5-9b|P12|0",
+        "claude-haiku-4.5|P12|1",
+        "claude-sonnet-5.5|P12|1",
+        "gemini-3.8-flash|P12|1",
+        "gemma3-4b|P12|1",
+        "gpt-5.6-luna|P12|1",
+        "gpt-5.6-terra|P12|1",
+        "llama3.1-8b|P12|1",
+        "llama3.2-3b|P12|1",
+        "qwen3-8b|P12|1",
+        "qwen3.5-9b|P12|1",
+        "claude-haiku-4.5|P12|2",
+        "claude-sonnet-5.5|P12|2",
+        "gemini-3.8-flash|P12|2",
+        "gemma3-4b|P12|2",
+        "gpt-5.6-luna|P12|2",
+        "gpt-5.6-terra|P12|2",
+        "llama3.1-8b|P12|2",
+        "llama3.2-3b|P12|2",
+        "qwen3-8b|P12|2",
+        "qwen3.5-9b|P12|2"
+      ],
+      "artifact": "harness/v3",
+      "manifest_sha256": "f70375098b16d1bb183699db9e3025d7e83f35e576564154de485222e7894937",
+      "judge_provider": "google",
+      "judge_model": "gemini-3.8-flash"
+    }
+  },
+  "test_identities": {
+    "lora": {
+      "version": 1,
+      "partition": "test",
+      "method": "lora",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        },
+        "collector_raw/retrain-2026-12-01-unseen": {
+          "dataset_manifest_sha256": "b60fd12dbb237606e06d2d0598031f708edd9a6d4440401a662a8ea2c7a4ede0",
+          "split_manifest_sha256": "6dac47b8b2f59ea706cd9585cf0910fe3957180e954b7265413991b090cea8b3"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|BK4|0",
+        "claude-haiku-5.5|BK4|0",
+        "claude-sonnet-5.5|BK4|0",
+        "gemini-3.8-flash|BK4|0",
+        "gemma3-1b|BK4|0",
+        "gemma3-4b|BK4|0",
+        "gpt-5.6-luna|BK4|0",
+        "gpt-5.6-terra|BK4|0",
+        "gpt-6-luna|BK4|0",
+        "gpt-6.1-terra|BK4|0",
+        "llama3.1-8b|BK4|0",
+        "llama3.2-1b|BK4|0",
+        "llama3.2-3b|BK4|0",
+        "qwen2.5-3b|BK4|0",
+        "qwen3-8b|BK4|0",
+        "qwen3.5-9b|BK4|0",
+        "claude-haiku-4.5|BK4|1",
+        "claude-haiku-5.5|BK4|1",
+        "claude-sonnet-5.5|BK4|1",
+        "gemini-3.8-flash|BK4|1",
+        "gemma3-1b|BK4|1",
+        "gemma3-4b|BK4|1",
+        "gpt-5.6-luna|BK4|1",
+        "gpt-5.6-terra|BK4|1",
+        "gpt-6-luna|BK4|1",
+        "gpt-6.1-terra|BK4|1",
+        "llama3.1-8b|BK4|1",
+        "llama3.2-1b|BK4|1",
+        "llama3.2-3b|BK4|1",
+        "qwen2.5-3b|BK4|1",
+        "qwen3-8b|BK4|1",
+        "qwen3.5-9b|BK4|1",
+        "claude-haiku-4.5|BK4|2",
+        "claude-haiku-5.5|BK4|2",
+        "claude-sonnet-5.5|BK4|2",
+        "gemini-3.8-flash|BK4|2",
+        "gemma3-1b|BK4|2",
+        "gemma3-4b|BK4|2",
+        "gpt-5.6-luna|BK4|2",
+        "gpt-5.6-terra|BK4|2",
+        "gpt-6-luna|BK4|2",
+        "gpt-6.1-terra|BK4|2",
+        "llama3.1-8b|BK4|2",
+        "llama3.2-1b|BK4|2",
+        "llama3.2-3b|BK4|2",
+        "qwen2.5-3b|BK4|2",
+        "qwen3-8b|BK4|2",
+        "qwen3.5-9b|BK4|2",
+        "claude-haiku-4.5|P15|0",
+        "claude-haiku-5.5|P15|0",
+        "claude-sonnet-5.5|P15|0",
+        "gemini-3.8-flash|P15|0",
+        "gemma3-1b|P15|0",
+        "gemma3-4b|P15|0",
+        "gpt-5.6-luna|P15|0",
+        "gpt-5.6-terra|P15|0",
+        "gpt-6-luna|P15|0",
+        "gpt-6.1-terra|P15|0",
+        "llama3.1-8b|P15|0",
+        "llama3.2-1b|P15|0",
+        "llama3.2-3b|P15|0",
+        "qwen2.5-3b|P15|0",
+        "qwen3-8b|P15|0",
+        "qwen3.5-9b|P15|0",
+        "claude-haiku-4.5|P15|1",
+        "claude-haiku-5.5|P15|1",
+        "claude-sonnet-5.5|P15|1",
+        "gemini-3.8-flash|P15|1",
+        "gemma3-1b|P15|1",
+        "gemma3-4b|P15|1",
+        "gpt-5.6-luna|P15|1",
+        "gpt-5.6-terra|P15|1",
+        "gpt-6-luna|P15|1",
+        "gpt-6.1-terra|P15|1",
+        "llama3.1-8b|P15|1",
+        "llama3.2-1b|P15|1",
+        "llama3.2-3b|P15|1",
+        "qwen2.5-3b|P15|1",
+        "qwen3-8b|P15|1",
+        "qwen3.5-9b|P15|1",
+        "claude-haiku-4.5|P15|2",
+        "claude-haiku-5.5|P15|2",
+        "claude-sonnet-5.5|P15|2",
+        "gemini-3.8-flash|P15|2",
+        "gemma3-1b|P15|2",
+        "gemma3-4b|P15|2",
+        "gpt-5.6-luna|P15|2",
+        "gpt-5.6-terra|P15|2",
+        "gpt-6-luna|P15|2",
+        "gpt-6.1-terra|P15|2",
+        "llama3.1-8b|P15|2",
+        "llama3.2-1b|P15|2",
+        "llama3.2-3b|P15|2",
+        "qwen2.5-3b|P15|2",
+        "qwen3-8b|P15|2",
+        "qwen3.5-9b|P15|2"
+      ],
+      "artifact": "local_lora_v311",
+      "labels": [
+        "claude-haiku-4.5",
+        "claude-sonnet-5.5",
+        "gemini-3.8-flash",
+        "gemma3-4b",
+        "gpt-5.6-luna",
+        "gpt-5.6-terra",
+        "llama3.1-8b",
+        "llama3.2-3b",
+        "qwen3-8b",
+        "qwen3.5-9b"
+      ],
+      "base_revision": "8faed761d45a263340a0528343f099c05c9a4323",
+      "aggregation": "mean_softmax_nonblank_probes",
+      "max_tokens": 512,
+      "files": {
+        "README.md": "9036041527d6e07153b0dcee72567d36375fbd9109a9a33e46e851c2585d5896",
+        "adapter_config.json": "121104b63756bb6530a417d4ba032e4dc570139b8d216c80098dd0c99a165133",
+        "adapter_model.safetensors": "1009eaa3aec7c51ba8d655d302377563466d7fa403e3fe39358cabedd1f05ebd",
+        "chat_template.jinja": "44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5",
+        "labels.json": "cf8601bf9456876038e295a7f8f2f85c24b9f2093691bda3a27bf0ea0d2f756c",
+        "rejection_config.json": "3763300b0ad270f82eb97d78f4839cc9cfcb570b5a5e82e0457b1d67a88c0853",
+        "tokenizer.json": "68f259dbf73263bd208f9e5473dd5ff813f5221466cae69f2100b8714fae7bd9",
+        "tokenizer_config.json": "ddb9f850ca6559a928bb25d511f72e3c6eff81395334a4e0eeec670448333d09"
+      }
+    },
+    "random_forest": {
+      "version": 1,
+      "partition": "test",
+      "method": "random_forest",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        },
+        "collector_raw/retrain-2026-12-01-unseen": {
+          "dataset_manifest_sha256": "b60fd12dbb237606e06d2d0598031f708edd9a6d4440401a662a8ea2c7a4ede0",
+          "split_manifest_sha256": "6dac47b8b2f59ea706cd9585cf0910fe3957180e954b7265413991b090cea8b3"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|BK4|0",
+        "claude-haiku-5.5|BK4|0",
+        "claude-sonnet-5.5|BK4|0",
+        "gemini-3.8-flash|BK4|0",
+        "gemma3-1b|BK4|0",
+        "gemma3-4b|BK4|0",
+        "gpt-5.6-luna|BK4|0",
+        "gpt-5.6-terra|BK4|0",
+        "gpt-6-luna|BK4|0",
+        "gpt-6.1-terra|BK4|0",
+        "llama3.1-8b|BK4|0",
+        "llama3.2-1b|BK4|0",
+        "llama3.2-3b|BK4|0",
+        "qwen2.5-3b|BK4|0",
+        "qwen3-8b|BK4|0",
+        "qwen3.5-9b|BK4|0",
+        "claude-haiku-4.5|BK4|1",
+        "claude-haiku-5.5|BK4|1",
+        "claude-sonnet-5.5|BK4|1",
+        "gemini-3.8-flash|BK4|1",
+        "gemma3-1b|BK4|1",
+        "gemma3-4b|BK4|1",
+        "gpt-5.6-luna|BK4|1",
+        "gpt-5.6-terra|BK4|1",
+        "gpt-6-luna|BK4|1",
+        "gpt-6.1-terra|BK4|1",
+        "llama3.1-8b|BK4|1",
+        "llama3.2-1b|BK4|1",
+        "llama3.2-3b|BK4|1",
+        "qwen2.5-3b|BK4|1",
+        "qwen3-8b|BK4|1",
+        "qwen3.5-9b|BK4|1",
+        "claude-haiku-4.5|BK4|2",
+        "claude-haiku-5.5|BK4|2",
+        "claude-sonnet-5.5|BK4|2",
+        "gemini-3.8-flash|BK4|2",
+        "gemma3-1b|BK4|2",
+        "gemma3-4b|BK4|2",
+        "gpt-5.6-luna|BK4|2",
+        "gpt-5.6-terra|BK4|2",
+        "gpt-6-luna|BK4|2",
+        "gpt-6.1-terra|BK4|2",
+        "llama3.1-8b|BK4|2",
+        "llama3.2-1b|BK4|2",
+        "llama3.2-3b|BK4|2",
+        "qwen2.5-3b|BK4|2",
+        "qwen3-8b|BK4|2",
+        "qwen3.5-9b|BK4|2",
+        "claude-haiku-4.5|P15|0",
+        "claude-haiku-5.5|P15|0",
+        "claude-sonnet-5.5|P15|0",
+        "gemini-3.8-flash|P15|0",
+        "gemma3-1b|P15|0",
+        "gemma3-4b|P15|0",
+        "gpt-5.6-luna|P15|0",
+        "gpt-5.6-terra|P15|0",
+        "gpt-6-luna|P15|0",
+        "gpt-6.1-terra|P15|0",
+        "llama3.1-8b|P15|0",
+        "llama3.2-1b|P15|0",
+        "llama3.2-3b|P15|0",
+        "qwen2.5-3b|P15|0",
+        "qwen3-8b|P15|0",
+        "qwen3.5-9b|P15|0",
+        "claude-haiku-4.5|P15|1",
+        "claude-haiku-5.5|P15|1",
+        "claude-sonnet-5.5|P15|1",
+        "gemini-3.8-flash|P15|1",
+        "gemma3-1b|P15|1",
+        "gemma3-4b|P15|1",
+        "gpt-5.6-luna|P15|1",
+        "gpt-5.6-terra|P15|1",
+        "gpt-6-luna|P15|1",
+        "gpt-6.1-terra|P15|1",
+        "llama3.1-8b|P15|1",
+        "llama3.2-1b|P15|1",
+        "llama3.2-3b|P15|1",
+        "qwen2.5-3b|P15|1",
+        "qwen3-8b|P15|1",
+        "qwen3.5-9b|P15|1",
+        "claude-haiku-4.5|P15|2",
+        "claude-haiku-5.5|P15|2",
+        "claude-sonnet-5.5|P15|2",
+        "gemini-3.8-flash|P15|2",
+        "gemma3-1b|P15|2",
+        "gemma3-4b|P15|2",
+        "gpt-5.6-luna|P15|2",
+        "gpt-5.6-terra|P15|2",
+        "gpt-6-luna|P15|2",
+        "gpt-6.1-terra|P15|2",
+        "llama3.1-8b|P15|2",
+        "llama3.2-1b|P15|2",
+        "llama3.2-3b|P15|2",
+        "qwen2.5-3b|P15|2",
+        "qwen3-8b|P15|2",
+        "qwen3.5-9b|P15|2"
+      ],
+      "artifact": "random_forest/v3",
+      "manifest_sha256": "d9dd04601ec91966699b34dcfb23a8f35fa4eda2e2125ff4c8239a84fbc32b72"
+    },
+    "harness": {
+      "version": 1,
+      "partition": "test",
+      "method": "harness",
+      "datasets": {
+        "collector_raw/retrain-2026-12-01-known": {
+          "dataset_manifest_sha256": "ffd0f34c373c31dc8ad63dbb820ada12a26efc58ff4e36587daf67e0e5f31435",
+          "split_manifest_sha256": "a45b0fec0f409d900e355ce460aa1819461711441e9dcf4103e47452d39304ef"
+        },
+        "collector_raw/retrain-2026-12-01-unseen": {
+          "dataset_manifest_sha256": "b60fd12dbb237606e06d2d0598031f708edd9a6d4440401a662a8ea2c7a4ede0",
+          "split_manifest_sha256": "6dac47b8b2f59ea706cd9585cf0910fe3957180e954b7265413991b090cea8b3"
+        }
+      },
+      "probe_pool": [
+        "LM-01",
+        "LM-05",
+        "LM-06",
+        "I1",
+        "I2",
+        "V1-15"
+      ],
+      "prompt_set_version": "fingerprint_v0",
+      "case_ids": [
+        "claude-haiku-4.5|BK4|0",
+        "claude-haiku-5.5|BK4|0",
+        "claude-sonnet-5.5|BK4|0",
+        "gemini-3.8-flash|BK4|0",
+        "gemma3-1b|BK4|0",
+        "gemma3-4b|BK4|0",
+        "gpt-5.6-luna|BK4|0",
+        "gpt-5.6-terra|BK4|0",
+        "gpt-6-luna|BK4|0",
+        "gpt-6.1-terra|BK4|0",
+        "llama3.1-8b|BK4|0",
+        "llama3.2-1b|BK4|0",
+        "llama3.2-3b|BK4|0",
+        "qwen2.5-3b|BK4|0",
+        "qwen3-8b|BK4|0",
+        "qwen3.5-9b|BK4|0",
+        "claude-haiku-4.5|BK4|1",
+        "claude-haiku-5.5|BK4|1",
+        "claude-sonnet-5.5|BK4|1",
+        "gemini-3.8-flash|BK4|1",
+        "gemma3-1b|BK4|1",
+        "gemma3-4b|BK4|1",
+        "gpt-5.6-luna|BK4|1",
+        "gpt-5.6-terra|BK4|1",
+        "gpt-6-luna|BK4|1",
+        "gpt-6.1-terra|BK4|1",
+        "llama3.1-8b|BK4|1",
+        "llama3.2-1b|BK4|1",
+        "llama3.2-3b|BK4|1",
+        "qwen2.5-3b|BK4|1",
+        "qwen3-8b|BK4|1",
+        "qwen3.5-9b|BK4|1",
+        "claude-haiku-4.5|BK4|2",
+        "claude-haiku-5.5|BK4|2",
+        "claude-sonnet-5.5|BK4|2",
+        "gemini-3.8-flash|BK4|2",
+        "gemma3-1b|BK4|2",
+        "gemma3-4b|BK4|2",
+        "gpt-5.6-luna|BK4|2",
+        "gpt-5.6-terra|BK4|2",
+        "gpt-6-luna|BK4|2",
+        "gpt-6.1-terra|BK4|2",
+        "llama3.1-8b|BK4|2",
+        "llama3.2-1b|BK4|2",
+        "llama3.2-3b|BK4|2",
+        "qwen2.5-3b|BK4|2",
+        "qwen3-8b|BK4|2",
+        "qwen3.5-9b|BK4|2",
+        "claude-haiku-4.5|P15|0",
+        "claude-haiku-5.5|P15|0",
+        "claude-sonnet-5.5|P15|0",
+        "gemini-3.8-flash|P15|0",
+        "gemma3-1b|P15|0",
+        "gemma3-4b|P15|0",
+        "gpt-5.6-luna|P15|0",
+        "gpt-5.6-terra|P15|0",
+        "gpt-6-luna|P15|0",
+        "gpt-6.1-terra|P15|0",
+        "llama3.1-8b|P15|0",
+        "llama3.2-1b|P15|0",
+        "llama3.2-3b|P15|0",
+        "qwen2.5-3b|P15|0",
+        "qwen3-8b|P15|0",
+        "qwen3.5-9b|P15|0",
+        "claude-haiku-4.5|P15|1",
+        "claude-haiku-5.5|P15|1",
+        "claude-sonnet-5.5|P15|1",
+        "gemini-3.8-flash|P15|1",
+        "gemma3-1b|P15|1",
+        "gemma3-4b|P15|1",
+        "gpt-5.6-luna|P15|1",
+        "gpt-5.6-terra|P15|1",
+        "gpt-6-luna|P15|1",
+        "gpt-6.1-terra|P15|1",
+        "llama3.1-8b|P15|1",
+        "llama3.2-1b|P15|1",
+        "llama3.2-3b|P15|1",
+        "qwen2.5-3b|P15|1",
+        "qwen3-8b|P15|1",
+        "qwen3.5-9b|P15|1",
+        "claude-haiku-4.5|P15|2",
+        "claude-haiku-5.5|P15|2",
+        "claude-sonnet-5.5|P15|2",
+        "gemini-3.8-flash|P15|2",
+        "gemma3-1b|P15|2",
+        "gemma3-4b|P15|2",
+        "gpt-5.6-luna|P15|2",
+        "gpt-5.6-terra|P15|2",
+        "gpt-6-luna|P15|2",
+        "gpt-6.1-terra|P15|2",
+        "llama3.1-8b|P15|2",
+        "llama3.2-1b|P15|2",
+        "llama3.2-3b|P15|2",
+        "qwen2.5-3b|P15|2",
+        "qwen3-8b|P15|2",
+        "qwen3.5-9b|P15|2"
+      ],
+      "artifact": "harness/v3",
+      "manifest_sha256": "f70375098b16d1bb183699db9e3025d7e83f35e576564154de485222e7894937",
+      "judge_provider": "google",
+      "judge_model": "gemini-3.8-flash"
+    }
+  }
+}

@@ -76,6 +76,24 @@ class ReleaseWorkflowTests(unittest.TestCase):
         self.assertFalse(rb['activated'])
         self.assertEqual(a.digest(base),original)
 
+    def test_receipt_matches_published_bytes_with_windows_text_defaults(self):
+        original_write_text=Path.write_text
+        def windows_text_write(path,data,encoding=None,errors=None,newline=None):
+            return original_write_text(path,data,encoding=encoding,errors=errors,
+                                       newline='\r\n' if newline is None else newline)
+        base=self.root/'config/experiments/live_stage2_review.yaml'
+        with patch.object(Path,'write_text',windows_text_write):
+            out=r.publish(self.root,self.evidence,base,'windows-release',review_note=self.note,acknowledge_exploratory=True)
+            published=Path(out['config_path'])
+            self.assertEqual(out['pipeline_file_sha256'],a.digest(published))
+            rb=r.rollback(self.root,'windows-release','windows-rollback',review_note=self.note)
+            self.assertEqual(rb['pipeline_file_sha256'],a.digest(Path(rb['config_path'])))
+        # Byte changes must still be rejected, even if YAML semantics are unchanged.
+        published.write_bytes(published.read_bytes()+b'\n')
+        with self.assertRaisesRegex(ValueError,'Release receipt/config mismatch'):
+            r.rollback(self.root,'windows-release','windows-tampered',review_note=self.note)
+        self.assertFalse((self.root/'.local/releases/windows-tampered').exists())
+
     def test_acknowledgement_required(self):
         with self.assertRaisesRegex(ValueError,'Explicit exploratory review'):r.publish(self.root,self.evidence,self.base,'no-approval',review_note=self.note)
 

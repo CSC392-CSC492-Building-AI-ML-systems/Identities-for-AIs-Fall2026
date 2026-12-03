@@ -109,7 +109,7 @@ def handler(req):
     calls.append(str(req.url))
     assert req.headers['Authorization']=='Bearer FAKE_JUDGE'
     data=json.loads(req.content)
-    assert data['max_tokens']==2048 and len(data['messages'])==2
+    assert data['max_tokens']==4096 and len(data['messages'])==2
     return httpx.Response(200,json={'choices':[{'finish_reason':'stop','message':{'content':json.dumps({'family':'Claude','version':'Claude Haiku 4.5','family_confidence':0.8,'version_confidence':0.8,'reason':'synthetic'})}}]})
 with patch('httpx.Client',side_effect=lambda **kw: original(transport=httpx.MockTransport(handler),**kw)):
     sys.argv=[worker,artifact]

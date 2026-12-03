@@ -27,7 +27,7 @@ class ProfileJobs(unittest.TestCase):
         return make_stage2_gateway(profile_path(profile),live_judge=judge,provider_factory=provider)
     def test_actual_rf_versions_selected_per_job(self):
         worker=self.worker(profile_factory=self.factory)
-        for p in ('rf_v2','rf_v3','combined_v3'):
+        for p in ('rf_v3',):
             self.calls.clear()
             r=self.submit(fingerprint_profile=p,include_chat_turn=True,expected_model_id='claude-haiku-4.5')
             self.assertEqual(r.status_code,202,r.text)
@@ -40,7 +40,7 @@ class ProfileJobs(unittest.TestCase):
             self.assertEqual(rows['harness']['status'],'mock_judge' if p.startswith('combined') else 'not_configured')
             self.assertEqual(v['chat_turn']['reply'],'Original answer');self.assertIsNone(d['result']['model_id'])
     def test_invalid_profile_or_consent_rejected_before_credentials(self):
-        for p,j in [('../../config',False),('rf_v3',True),('harness_v3',False)]:
+        for p,j in [('../../config',False),('rf_v3',True),('harness_v3',False),('sequential_v311',False),('combined_v2',False),('combined_v3',False),('rf_v2',False),('harness_v2',True),('lora_v311',True)]:
             self.assertEqual(self.submit(fingerprint_profile=p,allow_live_judge=j).status_code,422)
         self.assertFalse(list(self.vault.folder.glob('*.secret')))
     def test_explicit_profile_never_falls_back(self):
@@ -75,7 +75,7 @@ class ProfileJobs(unittest.TestCase):
     def test_loaded_pipeline_snapshot_checked_before_target(self):
         r=self.submit(fingerprint_profile='rf_v3');self.assertEqual(r.status_code,202)
         job=r.json()['job_id']
-        self.worker(profile_factory=lambda p,j:self.factory('rf_v2',False)).run_once()
+        self.worker(profile_factory=lambda p,j:make_stage2_gateway(stage2.ROOT/'config/experiments/live_rf_v2.yaml')).run_once()
         self.assertEqual(self.poll(job)['error_code'],'PROFILE_CHANGED')
         self.assertEqual(self.calls,[])
         self.assertFalse(list(self.vault.folder.glob('*.secret')))
@@ -101,6 +101,8 @@ class ProfileJobs(unittest.TestCase):
         self.assertIsNone(d['result']['model_id'])
     def test_all_profiles_build_review_only(self):
         for p,meta in PROFILES.items():
+            if 'lora/v311' in meta[5]:
+                self.assertEqual(tuple(profile_snapshot(p)['manifests']),meta[5]); continue  # unbound adapter; covered by simulated bound tests
             g=make_stage2_gateway(profile_path(p));self.assertTrue(g.workflow.pipeline.stage2.probe_only)
             self.assertEqual(len({q.probe_id for m in g.workflow.pipeline.stage2.identifiers for q in m.required_probes()}),meta[2])
             self.assertEqual(tuple(profile_snapshot(p)['manifests']),meta[5])

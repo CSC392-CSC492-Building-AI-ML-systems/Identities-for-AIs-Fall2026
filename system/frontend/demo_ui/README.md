@@ -1,3 +1,9 @@
+# Final live UI — sequential identification
+
+Use the [root quick start](../../../README.md) for installation, credentials and all four live profiles. The only combined option is RF V3 → Harness V3 → LoRA V3.11, with thresholds 0.45 / 0.85 / 0.65. The following earlier milestone notes are historical and do not describe the current live profile allowlist.
+
+The conversation keeps each reply uncluttered with a compact identification status and a **Model cards** popover. Open it to inspect expected, candidate and family/developer cards, potential differences and (for the current or retrieved job) diagnostic evidence. Earlier turns keep their own snapshots. The final polish also publishes real worker stage/phase telemetry and sanitized provider error details through the existing owner-scoped job status endpoint. Only a small progress fragment polls every two seconds; the transcript, copy controls and model-card popovers remain outside it. Clear conversation resets only local displayed context and is disabled during active work. Restart the API, worker and frontend together for the additive SQLite migration; no new dependencies. Browser/clipboard validation remains required.
+
 # Model Change Monitor — integrated frontend (F2–F4)
 
 Start from repository root in a compatible Python environment:

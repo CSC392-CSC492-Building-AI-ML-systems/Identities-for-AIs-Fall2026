@@ -208,4 +208,7 @@ def build_lora(manifest: ArtifactManifest, selection: Stage2MethodSelection) -> 
         raise LoRAConfigurationError('LoRA builder selection does not match artifact')
     # The Factory's readiness check must have passed prior to building for production.
     # Do NOT use this constructor with require_ready=False and real inference.
+    if manifest.options.get("probe_abi") == "lora_independent_response_mean_v1":
+        from .lora_panel import LoRAProbeIdentifier
+        return LoRAProbeIdentifier(manifest)
     return LoRAIdentifier(manifest)

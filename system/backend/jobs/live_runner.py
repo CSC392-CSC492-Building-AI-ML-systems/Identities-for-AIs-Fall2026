@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 
+from ...fingerprinting.progress import observe_progress
 from ..providers.openai import ProviderRequestError
 from ..providers.diagnostics import safe_code
 from ..ui_results import summarize_unvalidated_live_result, summarize_stage2_result
@@ -84,8 +85,11 @@ class LiveJobWorker:
                             request['prompt_text'],context,gateway.workflow.catalog,None)
                         self.store.publish_initial(job_id,self.worker_id,turn)
                     extra.update(on_initial=publish, conversation_history=request.get('conversation_history',[]))
-                report=gateway.analyze(
-                    request['prompt_text'],api_key=key,target_model=request['target_model'],use_stage1=False, **extra)
+                with observe_progress(
+                        lambda method, phase: self.store.publish_progress(job_id,self.worker_id,method,phase),
+                        lambda error: self.store.publish_provider_issue(job_id,self.worker_id,error)):
+                    report=gateway.analyze(
+                        request['prompt_text'],api_key=key,target_model=request['target_model'],use_stage1=False, **extra)
             finally:
                 key=None
             fingerprint=report.fingerprint
@@ -122,7 +126,7 @@ class LiveJobWorker:
             self.store.finish(job_id,self.worker_id,result=result)
         except ProviderRequestError as exc:
             print(f'Job {job_id}: target error category={safe_code(exc)}', flush=True)
-            self.store.finish(job_id,self.worker_id,error_code='PROVIDER_ERROR')
+            self.store.finish(job_id,self.worker_id,error_code='PROVIDER_ERROR',provider_error=exc)
         except (FileNotFoundError,ValueError):
             self.store.finish(job_id,self.worker_id,error_code='CREDENTIAL_UNAVAILABLE')
         except Exception:

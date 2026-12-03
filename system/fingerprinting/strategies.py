@@ -13,6 +13,7 @@ from dataclasses import replace
 from time import perf_counter
 from typing import Sequence
 
+from .progress import emit_progress
 from .interfaces import Stage2Identifier, TargetClient
 from .schemas import IdentificationInput, ProbeIdentificationInput, IdentificationResult, Observation, ProbeQuestion, Stage2Run
 
@@ -73,7 +74,7 @@ def _check_observation(probe, obs):
 
 def _run_methods(methods: Sequence[Stage2Identifier], strategy_name: str,
                  context: IdentificationInput | ProbeIdentificationInput, target_client: TargetClient | None,
-                 stop_on_acceptance: bool, plan=None) -> Stage2Run:
+                 stop_on_acceptance: bool, plan=None, thresholds=None) -> Stage2Run:
     strict = plan is not None
     if strict and type(context) is not ProbeIdentificationInput:
         raise ValueError('Probe-only strategy requires ProbeIdentificationInput')
@@ -94,6 +95,7 @@ def _run_methods(methods: Sequence[Stage2Identifier], strategy_name: str,
 
     for index, method in enumerate(methods):
         method_start = perf_counter()
+        emit_progress(method.name, "collecting")
         try:
             required = plan[index] if strict else tuple(method.required_probes())
             for probe in required:
@@ -119,6 +121,7 @@ def _run_methods(methods: Sequence[Stage2Identifier], strategy_name: str,
                 per_method_context = IdentificationInput(
                     initial=context.initial, probes=dict(probes),
                     deployment_id=context.deployment_id, domain=context.domain)
+            emit_progress(method.name, "identifying")
             result = method.identify(per_method_context)
             if result.method != method.name:
                 raise ValueError(f"{method.name} returned result for method {result.method}")
@@ -129,6 +132,13 @@ def _run_methods(methods: Sequence[Stage2Identifier], strategy_name: str,
                 method=method.name, outcome="error", reason=f"{type(exc).__name__}: {exc}",
                 duration_ms=(perf_counter() - method_start) * 1000,
                 diagnostics={"exception_type": type(exc).__name__})
+        if thresholds is not None:
+            from .first_pass import apply
+            result = apply(result, method.manifest.supported_models, thresholds[index], index == len(methods)-1)
+            attempts.append(result)
+            if result.diagnostics['sequence_decision'] == 'selected':
+                break
+            continue
         attempts.append(result)
         if (result.outcome == "identified" and result.accepted_model_id is not None
                 and result.handoff_requested is not True and chosen_index is None):
@@ -194,3 +204,21 @@ class RunAllStrategy(_MethodStrategy):
     def __init__(self, identifiers: Sequence[Stage2Identifier], *, probe_only=False, max_probes=None):
         self._initialize(identifiers, probe_only, max_probes)
         self.name = "compare_all_" + "_".join(m.name for m in self.identifiers)
+
+
+class FirstPassStrategy(_MethodStrategy):
+    """Short-circuit reviewed candidates; no automatic identity acceptance."""
+    _stop_on_acceptance = False
+    name = 'sequential_threshold'
+
+    def __init__(self, identifiers, thresholds, *, probe_only=False, max_probes=None):
+        from .first_pass import ORDER
+        if not probe_only:
+            raise ValueError('Sequential identification requires independent probes')
+        self._initialize(identifiers, probe_only, max_probes)
+        if tuple(m.name for m in self.identifiers) != ORDER or len(thresholds)!=3 or any(type(t) not in (float,int) or not 0<=t<=1 for t in thresholds):
+            raise ValueError('Invalid first-pass order or threshold')
+        self.thresholds=tuple(thresholds)
+
+    def execute(self, context, target_client=None):
+        return _run_methods(self.identifiers, self.name, context, target_client, False, self._probe_plan, self.thresholds)

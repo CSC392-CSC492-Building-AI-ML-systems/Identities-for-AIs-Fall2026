@@ -13,6 +13,7 @@ from ...fingerprinting.adapters.builders import real_adapter_constructors
 from ...fingerprinting.adapters.harness import HarnessIdentifier
 from ...fingerprinting.clients import CallableTargetClient
 from ...fingerprinting.schemas import Observation
+from ...fingerprinting.progress import emit_provider_issue
 from time import perf_counter
 from ..providers.targets import make_target
 from ..providers.openai import ProviderRequestError
@@ -55,6 +56,8 @@ class NoRetryTargetClient(CallableTargetClient):
             if isinstance(exc, ProviderRequestError):
                 phase = 'initial' if probe.probe_id == 'UI-INITIAL' else 'additional probe'
                 print(f'Target {phase}: category={safe_code(exc)} completion={safe_completion(exc)}', flush=True)
+                if phase == 'additional probe':
+                    emit_provider_issue(exc)
             self.failed.add(probe.probe_id)
             raise
 

@@ -48,10 +48,13 @@ def main(argv: list[str] | None = None) -> int:
         store = SqliteLiveJobStore(crypto, db_path)
         if args.kind == 'stage2':
             from .services.stage2 import make_stage2_gateway, DEFAULT_CONFIG
-            config = args.pipeline_config or DEFAULT_CONFIG
+            from .services.profiles import PROFILES, profile_path
+            config = args.pipeline_config or profile_path('rf_v3')
+            if Path(config).resolve() != profile_path('rf_v3').resolve():
+                parser.error('Select identification profiles per job; legacy worker default must be RF V3')
             try:
                 gateway = make_stage2_gateway(config)
-                live_judge = make_stage2_gateway(config, live_judge=True) if args.allow_live_judge else None
+                live_judge = make_stage2_gateway(profile_path('harness_v3'), live_judge=True) if args.allow_live_judge else None
                 if live_judge is not None:
                     env = {'google':'GEMINI_API_KEY','openai':'OPENAI_API_KEY'}[live_judge.judge]
                     if not os.environ.get(env, '').strip():

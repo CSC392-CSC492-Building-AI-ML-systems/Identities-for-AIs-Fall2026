@@ -39,7 +39,7 @@ def check_profile(profile, *, live_judge=False):
             result['category'] = 'JUDGE_OPERATOR_DISABLED'
             return result
         phase = 'gateway_construction'
-        gateway = make_worker_profile(profile, live_judge, allow_live_judge=live_judge)
+        gateway = make_worker_profile(profile, live_judge, allow_live_judge=live_judge, preflight_lora=True)
         result['judge_mode'] = gateway.judge
         for adapter in gateway.workflow.pipeline.stage2.identifiers:
             if adapter.name != 'random_forest':

@@ -30,6 +30,25 @@ class RepositoryRootLayoutTests(unittest.TestCase):
         self.assertTrue(result['valid_configuration'])
         self.assertTrue(result['readiness']['ready'])
 
+    def test_test_launcher_isolates_live_credentials_and_storage(self):
+        import tempfile
+        from system.run import test_environment
+        parent={'PATH':'keep-path','SYSTEM_JOB_FERNET_KEY':'private',
+                'SYSTEM_DEV_AUTH_FILE':'live-auth.json','SYSTEM_JOB_DB_PATH':'live.sqlite3',
+                'SYSTEM_SECRET_VAULT_DIR':'live-vault','SYSTEM_ENABLE_LEGACY_SYNC_LIVE':'1',
+                'SYSTEM_ENABLE_EXPERIMENTAL_LORA':'1','FINGERPRINTING_DEPLOYMENTS_DIR':'live-deployments',
+                'GEMINI_API_KEY':'private','OPENAI_API_KEY':'private','ANTHROPIC_API_KEY':'private',
+                'GOOGLE_API_KEY':'private','System_Custom_Test':'ignore'}
+        before=parent.copy()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);env=test_environment(parent,root)
+            self.assertEqual(env,{'PATH':'keep-path','PYTHONDONTWRITEBYTECODE':'1',
+                'SYSTEM_DEV_AUTH_FILE':str(root/'nonexistent_users.json'),
+                'SYSTEM_JOB_DB_PATH':str(root/'jobs.sqlite3'),
+                'SYSTEM_SECRET_VAULT_DIR':str(root/'vault')})
+            self.assertFalse(Path(env['SYSTEM_DEV_AUTH_FILE']).exists())
+        self.assertEqual(parent,before)
+
     def test_package_can_import_from_repo_root(self):
         call = subprocess.run(
             [sys.executable, '-c',

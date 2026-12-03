@@ -1,0 +1,7 @@
+# Optional local LoRA runtime. Do not install requirements-stage1.txt here:
+# that legacy file pins sklearn 1.6.1, while live RF uses 1.8.0.
+torch>=2.2
+peft==0.22.0
+transformers>=4.45
+safetensors>=0.4
+accelerate>=0.30

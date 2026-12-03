@@ -119,12 +119,19 @@ class ResultEvidenceView(BaseModel):
 class MethodCandidateView(BaseModel):
     method: Literal['lora', 'harness', 'random_forest']
     artifact_id: str | None = None
-    status: Literal['candidate', 'abstained', 'error', 'not_configured', 'mock_judge', 'unseen']
+    status: Literal['candidate', 'abstained', 'error', 'not_configured', 'mock_judge', 'unseen', 'handoff', 'skipped']
     candidate_model_id: str | None = None
     score: float | None = None
     score_type: str | None = None
     probe_ids_used: list[str] = Field(default_factory=list)
     diagnostics: dict[str, Any] | None = None
+
+
+class SequentialDecisionView(BaseModel):
+    status: Literal['candidate','unseen','needs_review']
+    method: Literal['random_forest','harness','lora'] | None = None
+    candidate_model_id: str | None = None
+    identity_confirmed: Literal[False] = False
 
 
 class ChatCard(BaseModel):
@@ -147,6 +154,7 @@ class ChatTurnView(BaseModel):
     relation: Literal['no_mismatch_detected', 'potential_mismatch', 'disagreement', 'insufficient_evidence', 'unseen']
     fallback_card: dict[str, Any] | None = None  # family/developer card when no exact model is agreed; review-only
     identity_confirmed: Literal[False] = False
+    sequential_decision: SequentialDecisionView | None = None
 
 
 class UnifiedLiveResult(BaseModel):
@@ -159,6 +167,7 @@ class UnifiedLiveResult(BaseModel):
     evidence: ResultEvidenceView
     method_candidates: list[MethodCandidateView] = Field(default_factory=list)
     candidate_agreement: Literal["none", "single_candidate", "agree", "disagree"] = "none"
+    sequential_decision: SequentialDecisionView | None = None
     chat_turn: ChatTurnView | None = None
 
 
@@ -256,7 +265,7 @@ class CreateLiveJobRequest(LiveOpenAIAnalyzeRequest):
     """
     mode: Literal["live_target_mock_judge", "live_stage2_review"] = "live_target_mock_judge"
     allow_live_judge: bool = False
-    fingerprint_profile: Literal["combined_v2", "rf_v2", "harness_v2", "combined_v3", "rf_v3", "harness_v3"] | None = None
+    fingerprint_profile: Literal["sequential_v311", "rf_v3", "harness_v3", "lora_v311"] | None = None
     include_chat_turn: bool = False
     conversation_history: list[ConversationPair] = Field(default_factory=list, max_length=4)
     expected_model_id: str | None = Field(default=None, min_length=1, max_length=100, pattern=r"^[A-Za-z0-9._:-]+$")
@@ -322,6 +331,10 @@ class LiveJobStatusResponse(BaseModel):
     attempt_count: int
     result: LiveOpenAIAnalyzeResponse | None
     partial_chat_turn: ChatTurnView | None = None
+    progress_method: Literal['random_forest','harness','lora'] | None = None
+    progress_phase: Literal['collecting','identifying'] | None = None
+    provider_error_category: Literal['provider_credentials_rejected','provider_rate_limited','provider_invalid_request','provider_timeout','provider_connection_failed','provider_failed','provider_incomplete_response','provider_empty_response'] | None = None
+    provider_completion: str | None = None
     error_code: str | None
     deployment_id: str | None = None
     baseline_revision: int | None = None

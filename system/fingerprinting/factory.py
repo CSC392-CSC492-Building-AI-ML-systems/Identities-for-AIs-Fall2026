@@ -23,7 +23,7 @@ from .config import (ALLOWED_STAGE1_APPROACHES, ALLOWED_STAGE2_MODES,
 from .interfaces import CardResolver, Stage1Strategy, Stage2Identifier, Stage2Strategy
 from .pipeline import FingerprintPipeline
 from .registry import ArtifactManifest, ArtifactRegistry, RegistryError
-from .strategies import FallbackStrategy, RunAllStrategy, SingleMethodStrategy
+from .strategies import FallbackStrategy, RunAllStrategy, SingleMethodStrategy, FirstPassStrategy
 
 Stage1Builder = Callable[[ArtifactManifest, Stage1Selection], Stage1Strategy]
 Stage2Builder = Callable[[ArtifactManifest, Stage2MethodSelection], Stage2Identifier]
@@ -177,6 +177,8 @@ class PipelineFactory:
         options = {'probe_only': probe_only, 'max_probes': max_probes}
         if config.stage2.mode == 'single':
             return SingleMethodStrategy(identifiers[0], **options)
+        if config.stage2.mode == 'sequential_threshold':
+            return FirstPassStrategy(identifiers, [m.threshold for m in config.stage2.methods], **options)
         if config.stage2.mode == 'fallback':
             return FallbackStrategy(identifiers, **options)
         return RunAllStrategy(identifiers, **options)

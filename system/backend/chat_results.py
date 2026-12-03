@@ -33,6 +33,7 @@ def build_chat_turn(report, view, prompt, context, catalog, repository):
             'expected':{'model_id':expected,'card':old,'status':'available' if old is not None else 'unavailable'},
             'expected_source':context['expected_source'],'candidates':candidates,'relation':relation,
             'fallback_card':fallback_card(view, catalog, repository, ids, relation),
+            'sequential_decision':view.get('sequential_decision'),
             'identity_confirmed':False}
 
 

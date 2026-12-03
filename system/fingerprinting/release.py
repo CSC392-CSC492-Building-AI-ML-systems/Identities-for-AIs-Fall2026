@@ -229,12 +229,14 @@ def _save_release(root, name, snapshot, receipt, evidence=None):
     import yaml
     dest=_release_dir(root,name);need(not dest.exists(),'Release ID already exists')
     with tempfile.TemporaryDirectory() as td:
-        path=Path(td)/'pipeline.yaml';path.write_text(yaml.safe_dump(snapshot,sort_keys=False),encoding='utf-8')
+        # Use the same LF-only writer for validation and publication on every OS.
+        serialized=yaml.safe_dump(snapshot,sort_keys=False)
+        path=Path(td)/'pipeline.yaml';a.write_new(path,serialized)
         cfg,hashes=_profile(root,path)
         receipt={**receipt,'release_id':name,'created_at':now(),'artifact_manifest_sha256':hashes,'config_sha256':cfg.config_sha256,'pipeline_file_sha256':a.digest(path),'activated':False}
         dest.mkdir(parents=True,exist_ok=False)
         try:
-            a.write_new(dest/'pipeline.yaml',path.read_text(encoding='utf-8'))
+            a.write_new(dest/'pipeline.yaml',serialized)
             if evidence is not None:
                 a.write_new(dest/'evaluation.json',evidence)
                 receipt['evaluation_sha256']=a.digest(dest/'evaluation.json')

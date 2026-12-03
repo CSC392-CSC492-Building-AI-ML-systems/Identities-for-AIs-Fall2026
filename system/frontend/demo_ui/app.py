@@ -2,13 +2,13 @@
 from pathlib import Path
 import sys
 import html
-import hashlib
+from system.frontend.demo_ui.settings_state import reconcile_token, discard_unavailable_profile
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
 import streamlit as st
 from system.frontend.demo_ui.style import CSS
-from system.frontend.demo_ui.chat_view import show_turn, render_messages, show_turn_summary
+from system.frontend.demo_ui.chat_view import show_turn
 from system.frontend.demo_ui.conversation import bounded_history, connection_scope, clear_conversation, sync_scope, retain_turn
-from system.frontend.demo_ui.presentation import job_error_message
+from system.frontend.demo_ui.presentation import job_error_message, progress_message, needs_transcript_refresh, judge_error_message
 from system.frontend.demo_ui.backend import DemoAPI, DemoAPIError
 from system.frontend.demo_ui.research_view import show_research
 from system.frontend.demo_ui.settings import show_settings
@@ -35,12 +35,16 @@ def label(mid):
     return f'{catalog.get(mid).display_name} ({mid})' if catalog.has(mid) else mid
 
 STATUS={'unseen':'Unseen — no individual identity (experimental)','candidate':'Unconfirmed candidate','abstained':'Abstained','error':'Execution error',
-        'not_configured':'Not configured','mock_judge':'Mock judge — no real identification'}
+        'not_configured':'Not configured','mock_judge':'Mock judge — no real identification','handoff':'Handed off','skipped':'Skipped — earlier method selected a candidate'}
 
-def render_evidence(result, *, token=None):
+def render_evidence(result, *, token=None, provider_issue=None):
     view=result['ui_result']; st.subheader('Identification evidence')
+    if provider_issue and provider_issue.get('provider_error_category'):
+        st.warning('A fingerprinting probe failed. '+job_error_message('PROVIDER_ERROR',provider_issue['provider_error_category'],provider_issue.get('provider_completion')))
     if result.get('status')=='error': st.error('One or more methods failed; no confirmed identity.')
     else: st.warning('Needs review — no confirmed identity or model change.')
+    if view.get('sequential_decision'):
+        d=view['sequential_decision']; st.caption('Sequential outcome: '+(label(d['candidate_model_id'])+' via '+d['method'] if d['status']=='candidate' else d['status'].replace('_',' ')))
     for r in view['method_candidates']:
         a,b,c=st.columns([2,3,2])
         a.text(r['method'].replace('_',' ').title()); a.caption(r['artifact_id'] or 'No selected artifact')
@@ -50,11 +54,17 @@ def render_evidence(result, *, token=None):
             c.text(f"{r['score']:.3f}"); c.caption(r['score_type'] or 'Raw method score')
         else: c.caption('No score')
         a.caption(f"Probes used: {len(r['probe_ids_used'])}")
-        if r.get('diagnostics'): st.json(r['diagnostics'],expanded=False)
+        if r.get('diagnostics'):
+            d=r['diagnostics']
+            if 'sequence_threshold' in d: c.caption(f"Threshold: {d['sequence_threshold']:.2f} · {d['sequence_decision']}")
+            if r['method']=='harness' and r['status']=='error':
+                st.caption(judge_error_message(d.get('error_category')))
+            st.json(d,expanded=False)
         st.divider()
     a,b,c=st.columns(3)
     a.metric('Additional probes',len([p for p in result['target_queries'] if p!='UI-INITIAL']))
-    b.text('Candidate agreement'); b.text(view['candidate_agreement'].replace('_',' '))
+    if view.get('sequential_decision'): b.text('First-pass result'); b.text(view['sequential_decision']['status'].replace('_',' '))
+    else: b.text('Candidate agreement'); b.text(view['candidate_agreement'].replace('_',' '))
     c.text('Judge mode'); c.text(view['evidence']['judge'])
     st.caption('Fingerprinting profile: ' + (view['evidence'].get('fingerprint_profile') or 'Worker default / historical job'))
     if token is not None:
@@ -67,27 +77,24 @@ def render_evidence(result, *, token=None):
     if not view.get('chat_turn'):
         render_candidate_cards(view,catalog,label,token=token,key='f4_live_candidate' if token is not None else 'f4_replay_candidate')
 
-def render(result, *, token=None):
+def render(result, *, token=None, provider_issue=None):
     turn = result['ui_result'].get('chat_turn')
     if turn:
-        show_turn(turn,label,offline=result.get('mode')=='offline_replay')
-        with st.expander('Fingerprinting evidence and diagnostic scores'):
-            render_evidence(result,token=token)
+        show_turn(turn,label,offline=result.get('mode')=='offline_replay',
+                  analysis_failed=result.get('status')=='error' and turn.get('relation')=='insufficient_evidence',
+                  evidence=lambda: render_evidence(result,token=token,provider_issue=provider_issue))
     else:
         if token is not None: st.info('This job predates chat results or did not request answer retention. The original answer cannot be recovered.')
-        render_evidence(result,token=token)
+        render_evidence(result,token=token,provider_issue=provider_issue)
 
 mode=st.sidebar.radio('Page',['Chat / live analysis','Offline demonstration','Monitored deployments','Research dashboard','Model and artifact registry','Settings'],key='page')
 def navigate(page):
     st.session_state['page']=page
-st.sidebar.caption('Stage 1 is deferred. LoRA is not selected until a validated checkpoint is available.')
+st.sidebar.caption('Stage 1 is deferred. All classifier candidates are review-only.')
 token=st.sidebar.text_input('Local development bearer token',type='password',key='live_token')
-token_digest=hashlib.sha256(token.encode()).hexdigest()
-if st.session_state.get('live_token_digest') != token_digest:
-    for k in list(st.session_state):
-        if k.startswith(('f4_', 'chat_')) or k.startswith('settings_') or k in ('live_job','auto_poll','poll_error','resume_job','saved_chat_settings','registry_preview','registry_confirm'):
-            st.session_state.pop(k,None)
-    st.session_state['live_token_digest']=token_digest
+reconcile_token(st.session_state,token)
+if discard_unavailable_profile(st.session_state,PROFILES):
+    st.sidebar.warning('The old classifier combination was retired. Open Settings and save one of the four supported methods.')
 if mode=='Research dashboard':
     show_research(ROOT,catalog,token)
 elif mode=='Monitored deployments':
@@ -143,7 +150,7 @@ else:
             else: st.sidebar.warning('Live jobs not configured.')
         except DemoAPIError as exc: st.sidebar.error(str(exc))
     st.header('Chat with your model')
-    st.caption('Chat with recent context, or turn context off for independent messages. The answer is shown as soon as it is complete; model-card analysis follows. Prompts, context and replies are stored locally in encrypted jobs. Use nonconfidential data only.')
+    st.caption('Chat with recent context, or turn context off for independent messages. The answer is shown as soon as it is complete; use Model cards under each reply to review its own identification details. Prompts, context and replies are stored locally in encrypted jobs. Use nonconfidential data only.')
     job=st.session_state.get('live_job'); pending=bool(job and job['status'] in ('queued','running'))
     settings=st.session_state.get('saved_chat_settings')
     if not settings:
@@ -152,7 +159,7 @@ else:
         st.button('Try a credential-free demo',on_click=navigate,args=('Offline demonstration',))
         st.stop()
     profile=settings['profile']; link=settings['link']; routing=settings['routing']; expected=settings['expected']
-    provider=settings['provider']; key=settings['key'] if provider!='ollama' else 'local-ollama-no-key'
+    provider=settings['provider']; key=settings['key'] if provider!='ollama' else ''
     judge=settings['judge']; consent=settings['consent']; remember=settings['remember']
     owned={}
     if link=='Owned deployment ID':
@@ -167,11 +174,9 @@ else:
     scope=connection_scope(provider,routing,expected or baseline.get('model_id'),baseline.get('revision'),key,link)
     if sync_scope(st.session_state,scope,pending=pending):
         job=None; pending=False
-    if st.button('Start new conversation',disabled=pending):
-        clear_conversation(st.session_state)
-        st.rerun()
+    st.button('Clear conversation',disabled=pending,on_click=clear_conversation,args=(st.session_state,),help='Clear displayed replies and context, not settings or stored jobs. Wait for an active job to finish.')
     context=bounded_history(st.session_state.get('chat_context_turns',[])) if remember else []
-    st.caption(f'{len(context)} earlier turn(s) will accompany your next message. Changing the connection, key or expected baseline starts fresh context. New conversation clears this display, not stored jobs.')
+    st.caption(f'{len(context)} earlier turn(s) will accompany your next message. Changing the connection, key or expected baseline starts fresh context. Clear conversation clears this display, not stored jobs.')
     if not token.strip(): st.info('Enter your local development bearer token in the sidebar before sending.')
     prompt=st.chat_input('Ask the chatbot a question…',max_chars=8000,disabled=pending or not token.strip())
     if prompt:
@@ -189,16 +194,11 @@ else:
                 st.session_state.pop('poll_error',None); st.session_state['live_job']=r; st.session_state['auto_poll']=True; st.rerun()
             except DemoAPIError as exc: st.error(str(exc))
             finally: key=None
-    st.subheader('Conversation and model information')
+    st.subheader('Conversation')
     archive=st.session_state.get('chat_transcript',{})
     previous={k:v for k,v in archive.items() if not job or k!=job['job_id']}
-    if previous:
-        for t in previous.values():
-            render_messages(t)
-            show_turn_summary(t,label)
-        selected=st.selectbox('Review model information from an earlier message',list(previous),index=None,format_func=lambda k:previous[k]['prompt'][:60]+' · '+k[:8],key='chat_review_job')
-        if selected in previous:
-            show_turn(previous[selected],label,show_messages=False,analysis_failed=previous[selected].get('_analysis_failed',False))
+    for t in previous.values():
+        show_turn(t,label,analysis_failed=t.get('_analysis_failed',False))
     with st.expander('Inspect an existing job by ID (does not add conversation context)'):
         resume=st.text_input('Job ID',key='resume_job')
         if st.button('Retrieve existing job',disabled=pending):
@@ -208,44 +208,52 @@ else:
                 st.session_state.pop('chat_pending_prompt',None)
                 st.session_state.pop('poll_error',None); st.session_state['auto_poll']=True; st.rerun()
             except DemoAPIError as exc: st.error(str(exc))
-    active=pending and st.session_state.get('auto_poll',True)
-    @st.fragment(run_every=2 if active else None)
-    def job_panel():
-        current=st.session_state.get('live_job')
-        if not current:
-            st.caption('Submit a job or retrieve an existing one.'); return
-        if current['status'] in ('queued','running'):
+    # Render immutable reply content outside the polling fragment. The fragment
+    # is deliberately small: its two-second refresh must not rebuild messages,
+    # clipboard components, or model-card popovers on every tick.
+    current=st.session_state.get('live_job')
+    if current:
+        partial=current.get('partial_chat_turn')
+        if partial and current['status'] in ('running','failed'):
+            show_turn(partial,label,pending=current['status']=='running',analysis_failed=current['status']=='failed')
+        elif current['status'] in ('queued','running','failed') and st.session_state.get('chat_submitted_job',(None,))[0]==current['job_id']:
+            with st.chat_message('user'): st.text(st.session_state.get('chat_pending_prompt',''))
+        if current['status']=='failed':
+            if partial: retain_turn(st.session_state,current['job_id'],scope,partial,analysis_failed=True)
+            st.error(job_error_message(current.get('error_code'),current.get('provider_error_category'),current.get('provider_completion')))
+            if current.get('error_code')!='PROVIDER_ERROR' and current.get('provider_error_category'):
+                st.caption('A fingerprinting probe failed: '+job_error_message('PROVIDER_ERROR',current['provider_error_category'],current.get('provider_completion')))
+        elif current['status']=='completed':
+            turn=current['result']['ui_result'].get('chat_turn')
+            if turn: retain_turn(st.session_state,current['job_id'],scope,turn,analysis_failed=current['result'].get('status')=='error' and turn.get('relation')=='insufficient_evidence')
+            render(current['result'],token=st.session_state.get('live_token',''),provider_issue=current)
+    if pending:
+        active=st.session_state.get('auto_poll',True)
+        @st.fragment(run_every=2 if active else None)
+        def poll_status():
+            current=st.session_state.get('live_job')
+            if not current or current['status'] not in ('queued','running'):
+                return
             if st.button('Pause automatic polling' if st.session_state.get('auto_poll',True) else 'Resume automatic polling'):
                 st.session_state['auto_poll']=not st.session_state.get('auto_poll',True); st.rerun()
             refresh=st.button('Refresh status')
             if refresh or st.session_state.get('auto_poll',True):
                 try:
-                    current=DemoAPI().poll(current['job_id'],st.session_state.get('live_token',''))
+                    latest=DemoAPI().poll(current['job_id'],st.session_state.get('live_token',''))
                     st.session_state.pop('poll_error',None)
-                    st.session_state['live_job']=current
-                    if current['status'] not in ('queued','running'): st.rerun()
+                    st.session_state['live_job']=latest
+                    if needs_transcript_refresh(current,latest): st.rerun()
+                    current=latest
                 except DemoAPIError as exc:
                     st.session_state['auto_poll']=False; st.session_state['poll_error']=str(exc); st.rerun()
+            if st.session_state.get('poll_error'):
+                st.warning('Status refresh failed. Check the API connection and use Refresh status. The job may still be running.')
+            else:
+                st.caption('◷ ' + progress_message(current))
+            st.caption('Pausing status refresh does not cancel the job. No automatic resubmission.')
+        poll_status()
+    if current:
         with st.expander('Job details'):
-            st.text(f"Job: {current['job_id']}"); st.text(f"Status: {current['status']}")
-        if st.session_state.get('poll_error'):
-            st.warning('Status refresh failed. Check the API connection and use Refresh status. The job may still be running.')
-        partial=current.get('partial_chat_turn')
-        if partial and current['status'] in ('running','failed'):
-            show_turn(partial,label,pending=current['status']=='running',analysis_failed=current['status']=='failed')
-        elif current['status'] in ('queued','running') and st.session_state.get('chat_submitted_job',(None,))[0]==current['job_id']:
-            with st.chat_message('user'): st.text(st.session_state.get('chat_pending_prompt',''))
-            st.info('Waiting for the target model to finish its answer…')
-        if current['status']=='failed':
-            if partial:
-                retain_turn(st.session_state,current['job_id'],scope,partial,analysis_failed=True)
-            elif st.session_state.get('chat_submitted_job')==(current['job_id'],scope):
-                with st.chat_message('user'): st.text(st.session_state.get('chat_pending_prompt',''))
-            st.error(job_error_message(current.get('error_code')))
-        elif current['status']=='completed':
-            turn=current['result']['ui_result'].get('chat_turn')
-            if turn:
-                retain_turn(st.session_state,current['job_id'],scope,turn)
-            render(current['result'],token=st.session_state.get('live_token',''))
-        else: st.caption('Job may still be running even if you stop polling. No automatic resubmission.')
-    job_panel()
+            st.text(f"Job: {current['job_id']}"); st.text(f"Status at last transcript refresh: {current['status']}")
+    else:
+        st.caption('Submit a message or retrieve an existing job.')

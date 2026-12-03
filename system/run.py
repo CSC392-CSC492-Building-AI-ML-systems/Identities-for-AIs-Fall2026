@@ -16,9 +16,23 @@ import argparse
 import os
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 SYSTEM_ROOT = Path(__file__).resolve().parent
+
+
+def test_environment(parent: dict[str, str], directory: Path) -> dict[str, str]:
+    """Keep offline tests independent of operator settings and local job data."""
+    credential_names = {"OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"}
+    env = {k: v for k, v in parent.items()
+           if not k.upper().startswith(("SYSTEM_", "FINGERPRINTING_"))
+           and k.upper() not in credential_names}
+    env.update(PYTHONDONTWRITEBYTECODE="1",
+               SYSTEM_DEV_AUTH_FILE=str(directory / "nonexistent_users.json"),
+               SYSTEM_JOB_DB_PATH=str(directory / "jobs.sqlite3"),
+               SYSTEM_SECRET_VAULT_DIR=str(directory / "vault"))
+    return env
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -59,12 +73,15 @@ def main(argv: list[str] | None = None) -> int:
         if args not in ([], ["--research"], ["--all"]):
             parser.error("test accepts --research or --all; default is core tests")
         start = {(): "tests/core", ("--research",): "tests/research", ("--all",): "tests"}[tuple(args)]
-        return subprocess.run(
-            [sys.executable, "-B", "-m", "unittest", "discover", "-s", start, "-t", ".", "-v"],
-            cwd=SYSTEM_ROOT.parent,
-            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
-            check=False,
-        ).returncode
+        # Isolate subprocess imports (including the module-level FastAPI app)
+        # before any tests run. Never change the parent shell or local credentials.
+        with tempfile.TemporaryDirectory(prefix="fingerprinting-tests-") as directory:
+            return subprocess.run(
+                [sys.executable, "-B", "-m", "unittest", "discover", "-s", start, "-t", ".", "-v"],
+                cwd=SYSTEM_ROOT.parent,
+                env=test_environment(os.environ, Path(directory)),
+                check=False,
+            ).returncode
 
     if ns.command == "example":
         if not args:

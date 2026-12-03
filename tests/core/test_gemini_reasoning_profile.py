@@ -1,4 +1,4 @@
-"""No network: verify the narrow Gemini 3.1 Pro live smoke profile."""
+"""No network: verify the narrow Gemini live smoke profiles."""
 import json
 import unittest
 import httpx
@@ -10,7 +10,7 @@ from system.backend.diagnose_target import check_target
 
 class GeminiReasoningTests(unittest.TestCase):
     def test_specific_model_and_other_route(self):
-        for model in ('gemini-3.1-pro-preview', 'other-model'):
+        for model in ('gemini-3.1-pro-preview', 'gemini-3.8-flash', 'other-model'):
             with self.subTest(model=model):
                 calls = []
                 def handler(req):
@@ -23,6 +23,9 @@ class GeminiReasoningTests(unittest.TestCase):
                 config=json.loads(calls[0].content)['generationConfig']
                 if model=='gemini-3.1-pro-preview':
                     self.assertEqual(config,{'candidateCount':1,'maxOutputTokens':8192,'thinkingConfig':{'thinkingLevel':'LOW'}})
+                    self.assertEqual(calls[0].extensions['timeout']['read'],60.0)
+                elif model=='gemini-3.8-flash':
+                    self.assertEqual(config,{'candidateCount':1,'maxOutputTokens':4096})
                     self.assertEqual(calls[0].extensions['timeout']['read'],60.0)
                 else:
                     self.assertEqual(config,{'candidateCount':1,'maxOutputTokens':512})
@@ -40,6 +43,17 @@ class GeminiReasoningTests(unittest.TestCase):
                 self.assertEqual(safe_completion(ctx.exception),expected)
                 self.assertNotIn('SENSITIVE',str(ctx.exception))
             self.assertEqual(len(calls),1)
+
+    def test_flash_incomplete_still_rejected_without_retry(self):
+        calls=[]
+        def handler(req):
+            calls.append(req)
+            return httpx.Response(200,json={'candidates':[{'finishReason':'MAX_TOKENS','content':{'parts':[{'text':'partial'}]}}]})
+        result=check_target('google','gemini-3.8-flash','FAKE','What is a cool number?',transport=httpx.MockTransport(handler))
+        self.assertEqual(result['status'],'failed')
+        self.assertEqual(result['completion'],'MAX_TOKENS')
+        self.assertEqual(len(calls),1)
+        self.assertEqual(json.loads(calls[0].content)['generationConfig']['maxOutputTokens'],4096)
 
     def test_diagnostic_matches_live_profile(self):
         def handler(req):

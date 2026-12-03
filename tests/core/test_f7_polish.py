@@ -70,16 +70,79 @@ class PresentationTests(unittest.TestCase):
             DemoAPI(transport=httpx.MockTransport(handler))._request('GET','/test')
         self.assertIn('bearer token',str(exc.exception)); self.assertNotIn('SECRET',str(exc.exception))
 
-    def test_view_plain_text_and_compact_cards(self):
+    def test_view_safe_markdown_and_compact_cards(self):
         # Simulated rendering, not a browser test.
         fake=MagicMock()
         with patch.dict(sys.modules,{'streamlit':fake}):
             view=importlib.import_module('system.frontend.demo_ui.chat_view')
             with patch.object(view,'st',fake),patch.object(view,'render_card') as card:
                 view.show_turn(turn(prompt='<script>secret</script>',reply='[external](https://example.invalid)'),lambda m:m)
-                fake.text.assert_any_call('<script>secret</script>'); fake.text.assert_any_call('[external](https://example.invalid)')
+                fake.text.assert_any_call('<script>secret</script>'); fake.markdown.assert_any_call('[external](https://example.invalid)',unsafe_allow_html=False)
+                fake.popover.assert_called_once_with('Model cards')
                 fake.expander.assert_any_call('Expected model card',expanded=False); card.assert_called_once_with(None)
-                self.assertFalse(any('unsafe_allow_html' in str(x) for x in fake.mock_calls))
+                self.assertFalse(any(c.kwargs.get('unsafe_allow_html') is True for c in fake.markdown.call_args_list))
+
+    def test_each_reply_owns_its_popup_and_snapshot(self):
+        from contextlib import contextmanager
+        fake=MagicMock()
+        path=[]; events=[]
+        @contextmanager
+        def container(kind, name):
+            path.append((kind,name))
+            events.append(('open',tuple(path),name))
+            try: yield
+            finally: path.pop()
+        fake.chat_message.side_effect=lambda role: container('chat',role)
+        fake.popover.side_effect=lambda name: container('popover',name)
+        fake.expander.side_effect=lambda name,**kw: container('expander',name)
+        fake.text.side_effect=lambda message: events.append(('text',tuple(path),message))
+        fake.markdown.side_effect=lambda message,**kw: events.append(('markdown',tuple(path),message))
+        fake.caption.side_effect=lambda message: events.append(('caption',tuple(path),message))
+        fake.warning.side_effect=lambda message: events.append(('warning',tuple(path),message))
+        fake.info.side_effect=lambda message: events.append(('info',tuple(path),message))
+        first=turn('first question','first answer',relation='potential_mismatch')
+        first['expected']={'model_id':'first-known','card':{'name':'first card'}}
+        first['candidates']=[{'model_id':'different','card':{'name':'candidate card'},'comparison':{'status':'compared','changes':[]}}]
+        second=turn('second question','second answer',relation='unseen')
+        second['expected']={'model_id':'second-known','card':{'name':'second card'}}
+        second['fallback_card']={'level':'family','label':'Family X','card':{'domains':[]}}
+        second['sequential_decision']={'status':'unseen'}
+        def record_card(card):
+            events.append(('card',tuple(path),card['name']))
+        with patch.dict(sys.modules,{'streamlit':fake}):
+            view=importlib.import_module('system.frontend.demo_ui.chat_view')
+            with patch.object(view,'st',fake),patch.object(view,'render_card',side_effect=record_card):
+                view.show_turn(first,lambda m:m)
+                boundary=len(events)
+                view.show_turn(second,lambda m:m,evidence=lambda:events.append(('evidence',tuple(path),'diagnostics')))
+        outer=(('chat','assistant'),)
+        popup=outer+(('popover','Model cards'),)
+        self.assertEqual(fake.popover.call_count,2)
+        self.assertIn(('markdown',outer,'first answer'),events[:boundary])
+        self.assertIn(('markdown',outer,'second answer'),events[boundary:])
+        self.assertIn(('caption',outer,'⚠ Potential model change · Expected: first-known'),events[:boundary])
+        self.assertIn(('caption',outer,'? Potential unseen model · Expected: second-known'),events[boundary:])
+        self.assertIn(('card',popup+(('expander','Expected model card'),),'first card'),events[:boundary])
+        self.assertIn(('card',popup+(('expander','Candidate card — different'),),'candidate card'),events[:boundary])
+        self.assertIn(('card',popup+(('expander','Expected model card'),),'second card'),events[boundary:])
+        self.assertIn(('open',popup+(('expander','Family-level card — Family X'),),'Family-level card — Family X'),events[boundary:])
+        self.assertIn(('evidence',popup+(('expander','Fingerprinting evidence and diagnostic scores'),),'diagnostics'),events[boundary:])
+        self.assertFalse(any(e[0]=='evidence' for e in events[:boundary]))
+        self.assertFalse(path)
+
+    def test_pending_failed_and_offline_replies_keep_their_popover(self):
+        fake=MagicMock()
+        with patch.dict(sys.modules,{'streamlit':fake}):
+            view=importlib.import_module('system.frontend.demo_ui.chat_view')
+            with patch.object(view,'st',fake),patch.object(view,'render_card'):
+                view.show_turn(turn(),lambda m:m,pending=True)
+                view.show_turn(turn(),lambda m:m,analysis_failed=True)
+                view.show_turn(turn(),lambda m:m,offline=True)
+        self.assertEqual(fake.popover.call_count,3)
+        fake.caption.assert_any_call('◷ Checking model identity · Expected: known')
+        fake.caption.assert_any_call('⚠ Analysis incomplete · Expected: known')
+        fake.caption.assert_any_call('Synthetic example reply — no target API call.')
+        fake.expander.assert_any_call('Expected model card',expanded=False)
 
     def test_authorization_reset(self):
         fake=MagicMock()

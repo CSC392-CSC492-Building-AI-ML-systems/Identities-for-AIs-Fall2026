@@ -1,0 +1,25 @@
+{
+    "threshold": 0.8,
+    "method": "max_softmax_probability",
+    "known_models": [
+        "claude-haiku-4.5",
+        "claude-sonnet-5.5",
+        "gemini-3.8-flash",
+        "gemma3-4b",
+        "gpt-5.6-luna",
+        "gpt-5.6-terra",
+        "llama3.1-8b",
+        "llama3.2-3b",
+        "qwen3-8b",
+        "qwen3.5-9b"
+    ],
+    "unseen_models": [
+        "claude-haiku-5.5",
+        "gemma3-1b",
+        "gpt-6-luna",
+        "gpt-6.1-terra",
+        "llama3.2-1b",
+        "qwen2.5-3b"
+    ],
+    "max_tokens": 512
+}
