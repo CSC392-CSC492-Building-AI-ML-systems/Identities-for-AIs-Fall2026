@@ -90,7 +90,7 @@ Until a model is added, it is reported with the version Unknown (and the family 
 | Pragya Chaturvedi | Agentic harness, data collection script, model card checks and fixes, tests and writeup, README |
 | Tiana Kayemba | Collector, agentic harness co-development and testing, fingerprint data (Llama 3.1 8B, Llama 3.2 3B, Gemma 3 4B, Claude), domain cards and licence library, model cards for all 17 models |
 | Sarah Khalaf | Gemini 3.1 Pro, Gemma 3 4B and GPT-5.6 data, LoRA notebooks, installable package, demo run script fixes, demo |
-| Mahak Mishra | Qwen3.5 9B data, LoRA fine-tuning (v1 and v2), Streamlit demo UI (checker and register pages), README |
+| Mahak Mishra | Qwen3.5 9B and Qwen3 8B data, LoRA fine-tuning (v1 and v2), Streamlit demo UI (checker and register pages), README |
 | Aayush Patel | Combined system: FastAPI backend, training orchestrator, release/publish/rollback tools, research dashboard, RF/Harness v2 and v3, random forest preprocessing, repo consolidation |
 | Joshua Ramnauth | Random forest training and retraining, LoRA retraining with Claude and GPT data, threshold-calibration experiment, fingerprint data, RF checksum fix |
 
