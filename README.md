@@ -51,6 +51,14 @@ Add `--replay` to use collected answers instead of calling a model (free). Run `
 
 Until a model is added, it is reported with the version Unknown (and the family too if its family is not known).
 
+## Responsible use
+
+Model fingerprinting can be misused to find out which model a competitor or target runs. Only use this tool on chatbots you own or are authorised to audit. Probing third-party systems without permission may breach providers' terms of service.
+
+## Privacy and the third-party judge
+
+In live mode, the six probe answers are sent to a third-party judge (Gemini). Chatbot output can contain confidential content, such as fragments of a system prompt, so your organisation must approve this transfer. **Test mode (the default) makes no external calls.** The answer library contains no personal data: all prompts and personas are synthetic or public.
+
 
 ## References
 
