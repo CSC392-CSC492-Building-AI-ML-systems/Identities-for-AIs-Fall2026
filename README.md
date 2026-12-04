@@ -23,6 +23,53 @@ Joshua's saved first-pass exploratory comparison reports 55/60 known correct, 17
 
 **Model cards.** The group's exact-version, family and developer card fallback is retained, using supported evidence rather than treating an unseen card as a trained label. Registered deployments support reviewed history and potential change comparisons.
 
+## The three methods and what we measured
+
+The final live methods use only independent probe responses. The earlier experiments below are retained from the team's previous README for context; they used different versions, cohorts and evaluation protocols, so the numbers are not directly comparable or estimates of final live accuracy.
+
+| Method | How it works | Reported experimental results | Main limitations |
+|---|---|---|---|
+| **Agentic Harness** | A Gemini judge compares responses against reference profiles. Code rules check the judge's proposed identity, including sibling phrases, a self-similarity floor, cutoff dates and insufficient evidence. Adding a supported identity requires a rebuilt, reviewed reference artifact rather than neural retraining. | Earlier standalone tests: 23/24 unseen models returned Unknown, 97% of swapped models were flagged as drift, and approximately 81% of known versions were identified exactly. These are historical results, not final Harness V3 performance. | Requires an authorized external judge and consent to transfer probe evidence; subject to provider quota limits. |
+| **LoRA classifier** | A Qwen model fine-tuned with LoRA classifies probe answers; the final system uses the ten-class V3.11 adapter. | Earlier five-class notebook: 67.6% exact model and 89.4% family accuracy (TF-IDF baseline 63.1% and 81.9%; random guessing 20% for five exact labels). These figures predate V3.11. | Limited training data; requires compatible local runtime and Qwen base weights. |
+| **Random Forest** | Adapted from LLMmap, using selected probes and statistical text features, including hashed n-grams. | RF V2 closed-set test (17 labels): 94/102 exact (92.2%) and 101/102 at family level. RF V3 open-set test: 51/60 known correct and 14/36 unseen rejected (38.9%). | Unseen rejection remains weak; closely related versions are difficult to separate. |
+| **Sequential (all three)** | Stops at the first valid known candidate meeting its method's threshold, reusing independent probe responses. | Exploratory comparison: 55/60 known correct, 17/36 unseen detected, 72/96 overall (75.0%). | Test-selected thresholds, training overlap in the replay cohort, method-specific scores that are not calibrated probabilities. |
+
+For the final configuration, reported provenance and reproducibility limitations, see [final integration and limitations](system/docs/FINAL_SEQUENTIAL_INTEGRATION.md) and the Research dashboard. The earlier standalone Harness and LoRA figures are historical team-reported results, not independently revalidated here.
+
+## Model cards
+
+The card library documents the implications of a model for organizations such as banks across four domains. In the chatbot, expected and candidate cards and available comparisons are accessible from each response's **Model cards** popup. Cards can also be inspected separately in the registry.
+
+| Domain | What it covers |
+|---|---|
+| Compliance | Licence and usage rules |
+| Governance | How the model is approved and kept under review |
+| Evaluation | What has been measured about it |
+| Risk | Known risks, including accuracy, data leakage and misuse |
+
+**Coverage:** the original library contains 17 individual model identities with four domain cards each (68 individual-model domain cards). This is documentation coverage, not classifier coverage: all three final classifiers support the same ten exact identities. The other seven documented identities are outside their exact prediction labels.
+
+| Family | Supported exact identities | Other documented identities (not exact classifier labels) |
+|---|---|---|
+| Claude | Haiku 4.5, Sonnet 5.5 | Haiku 5.5 |
+| Gemini | 3.8 Flash | 3.1 Pro |
+| Gemma | 3 4B | 3 1B |
+| GPT | 5.6 Luna, 5.6 Terra | 6 Luna, 6.1 Terra |
+| Llama | 3.1 8B, 3.2 3B | 3.2 1B |
+| Qwen | 3 8B, 3.5 9B | 2.5 3B |
+
+The six excluded identities other than Gemini 3.1 Pro are reserved unseen evaluation identities. Gemini 3.1 Pro is catalogued but outside the final V0 evaluation cohort. Family/developer documentation is not an extra exact classifier label.
+
+How the cards work:
+
+- Research fields record source links and retrieval dates where available. Missing or undisclosed information is not guessed.
+- Field definitions distinguish research, licence-library (`system/collector/licences.yaml`), organization-supplied and runtime-generated information.
+- When supported by the identification evidence, card lookup can fall back from exact version to family (requiring at least two known versions), to developer, or to no card. Group-level information is not confirmation of the deployed model's identity or obligations.
+- Individual cards are under `cards/data/<domain>/<model>.yaml`, with field definitions in `cards/fields/`.
+- `python cards/new_model.py` provides blank-card creation tooling; `python cards/check_cards.py` checks card structure, and `python cards/show_card.py llama3.1-8b` displays a model's cards.
+
+The cards are research drafts from public sources, not legal or compliance assurances. They require human review before operational use. Monitored deployments retain manually reviewed identity baselines and their card snapshots; fingerprinting can flag a potential mismatch, but cannot automatically confirm a change or replace a baseline.
+
 ## Current prototype
 
 Sequential is fixed for new chat submissions. Standalone RF, Harness and LoRA remain available through authenticated client calls; the registry lists all four API profiles. Historical configurations and the credential-free recorded RF V2 demonstration remain research-only. Stage 1 is deferred. No new management pages are introduced.
@@ -46,7 +93,7 @@ For real live chat, follow all six live startup steps below, including the LoRA 
 
 ## Repository layout
 
-- `system/`: collector, runtime/backend, canonical catalog, raw snapshots/splits, versioned artifacts, training and release tools, documentation and reports.
+- `system/`: collector, runtime/backend, canonical catalog, raw snapshots/splits, versioned artifacts, training and release tools, documentation and reports. The Agentic Harness reference code is bundled with each versioned Harness artifact under `system/models/harness/`.
 - `tests/`: core tests, deferred research tests, and retained evaluation fixtures.
 - `cards/`: authoritative model-card library, field schemas and existing research. The collector configuration and licence library now live in `system/collector/`.
 
@@ -328,31 +375,58 @@ No local secrets, Git history, virtual environments, databases or unpublished tr
 
 ## Historical implementation notes (F2–F6.1)
 
-The following notes describe prior milestones; the final quick start and profile list above supersede them.
+The following notes describe prior milestones and their validation status at the time. They are retained for historical context; the final quick start, profile list and current limitations in this README supersede them.
 
 ### Frontend (F2–F4)
 
 The integrated Model Change Monitor retains the original Streamlit design and uses the current Stage 2 pipeline. For CPU-only offline replay or live jobs, see [frontend integration and PowerShell launch](system/docs/FRONTEND_INTEGRATION.md). The original UI is archived under `system/frontend/demo_ui/upstream/`; the original [source review](system/docs/DEMO_UI_REVIEW.md) is historical. Actual Streamlit browser testing and real target/judge validation remain pending. Deployment registration, reviewed history, candidate cards and snapshot comparisons are now connected; see [F4 guide](system/docs/FRONTEND_F4.md).
 
-## F5 — live provider routes
+### F5 — live provider routes
 
 See [F5 implementation and authorized validation guide](system/docs/FRONTEND_F5.md) and [F5 OpenAPI](system/docs/OPENAPI_F5.json). Stage 2 jobs support OpenAI, Anthropic, Google and local Ollama; live calls and judge accuracy are not yet validated. The CPU replay still requires no API key. `.gitattributes` protects byte-sensitive assets; use `python system/tools/repair_rf_f4.py` to check the original RF snapshot.
 
-## Current UI — chat-first F6 / F5 diagnostics
+### chat-first F6 / F5 diagnostics
 
 The main page now displays the original target reply and expected model documentation first; candidate cards and differences are shown when evidence suggests a mismatch. Scores and Harness diagnostics are expandable. See [chat-first guide and PowerShell launch](system/docs/CHAT_FIRST_F6.md). User-confirmed live RF worked twice on Gemini 3.1 Pro; real Harness returned an abstention on the live test and two correct candidates in a three-case recorded smoke. Chat UI/browser validation remains open. This is not verified attribution.
 
-## Current F6 follow-up — conversational chatbot
+### F6 follow-up — conversational chatbot
 
 The chat now sends bounded recent context only with the normal target request, while fingerprinting probes stay stateless. The completed initial response and expected card become available while fingerprinting runs. See [conversation and progressive-reply launch/validation guide](system/docs/CHAT_CONVERSATION_F6.md) and [current OpenAPI](system/docs/OPENAPI_CHAT_CONVERSATION.json). Actual browser and live multi-turn validation remain pending; the research dashboard is secondary to this workflow.
 
-## F6.1 — Probe-only live Stage 2
+### F6.1 — Probe-only live Stage 2
 
 The operator reported successful local F6 verification. The live worker now enforces a dedicated probe-only classifier input and validated fixed query plan, retaining the same artifacts and six-additional-probe budget. Legacy initial-response methods remain for research only; live profile publication/rollback must pass compatibility checks. See [F6.1 contract, integration and verification guide](system/docs/STAGE2_ISOLATION_F61.md). F6.1 local verification is pending.
 
-### Optional LoRA V3.11 identification
+### LoRA V3.11 identification
 
-The imported ten-class checkpoint is registered as `lora/v311`. See [local setup and evaluation](system/docs/LORA_V311.md) before enabling the experimental six-probe profile. The live default is RF V3; LoRA is also available within the sequential profile.
+The imported ten-class checkpoint is registered as `lora/v311`. See [local setup and evaluation](system/docs/LORA_V311.md) for the checkpoint and its evaluation. The live chat exclusively uses the sequential RF V3 → Harness V3 → LoRA V3.11 pipeline. Standalone classifier profiles remain available through the authenticated API for individual evaluation.
+
+## Limitations
+
+- Only ten exact model identities are supported by the final classifiers. Closely related versions can be hard to distinguish, and unsupported models can be incorrectly matched to supported ones.
+- Unseen-model detection remains weak: RF V3 rejected 14/36 unseen traces, while the exploratory sequential comparison detected 17/36 (19/36 false acceptances).
+- The reported sequential configuration was selected after examining test results. The replay cohort also overlaps LoRA training data (223/360 known probe records, affecting 58/60 known panels), and the original per-method score caches are unavailable. The 75% result is not an independent holdout or a fully reproduced result.
+- Results come from limited datasets, mostly recorded traces and a small number of live tests; the system has not been validated on real deployed chatbots at scale.
+- The sequential live chat requires a configured external judge, local Qwen base weights, the trained adapter and authorization for each job. Provider quotas, connectivity and hardware compatibility can affect operation.
+- Method scores are not calibrated probabilities. A matching candidate does not prove model continuity, and a mismatch does not confirm a model change. Stage 1 remains deferred.
+- Model cards require human review before operational reliance. Use the system only on models or chatbots you own or have permission to test.
+
+## Privacy
+
+In live mode, the ordinary prompt (and optional recent conversation context) is sent to the authorized target provider. Fingerprinting sends independent fixed probes; ordinary conversation text is not classifier evidence. If the real Agentic Harness is reached, probe answers and reference examples are sent to the external Gemini judge with explicit consent. Target outputs may contain confidential information, so do not use confidential prompts or unauthorized endpoints. The offline demonstration makes no external calls. The answer library was built from public or synthetic prompts and personas; review data provenance and licences before redistribution rather than treating this as a guarantee that every generated response is free of personal information.
+
+Keep provider keys and local developer credentials private. Do not commit `.local` files or raw credentials; use the local authorization and encryption setup described above.
+
+## Team contributions
+
+| Person | Contributions |
+|---|---|
+| Pragya Chaturvedi | Agentic Harness (probes, judge, rule checks, fit score, drift detection), data collection script, model card checks and fixes, tests and writeup, README |
+| Tiana Kayemba | Collector, Agentic Harness co-development and testing, fingerprint data (Llama 3.1 8B, Llama 3.2 3B, Gemma 3 4B, Claude), domain cards and licence library, model cards for all 17 models |
+| Sarah Khalaf | Gemini 3.1 Pro, Gemma 3 4B and GPT-5.6 data, LoRA notebooks, installable package, demo run script fixes, demo |
+| Mahak Mishra | Qwen3.5 9B data, LoRA fine-tuning (v1 and v2), Streamlit demo UI (checker and register pages), README |
+| Aayush Patel | Combined system: FastAPI backend, training orchestrator, release/publish/rollback tools, research dashboard, RF and Harness V2 and V3, sequential pipeline, random forest preprocessing, repo consolidation |
+| Joshua Ramnauth | Random forest training and retraining, LoRA retraining (V3.11) with Claude and GPT data, threshold-calibration and sequential comparison experiments, fingerprint data, RF checksum fix |
 
 ## References
 
